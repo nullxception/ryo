@@ -89,6 +89,14 @@
   <string name="no_permission">Please grant the WRITE_SECURE_SETTINGS permission via ADB</string>
   <string name="write_secure_settings_message">Copy the command below and run it via ADB to grant
     the Write Secure Settings permission</string>
+  <string name="okay">Okay</string>
+  <string name="permission_required">Permission Required</string>
+  <string name="write_secure_settings_warning">WRITE_SECURE_SETTINGS permission is missing. Please grant it via ADB to modify settings.</string>
+  <string name="grant_permission">Grant</string>
+  <string name="grant_via_shizuku">Grant via Shizuku</string>
+  <string name="shizuku_not_running">Shizuku service is not running</string>
+  <string name="grant_success">Permission granted successfully!</string>
+  <string name="grant_failed">Failed to grant permission via Shizuku</string>
   <string name="revert">Revert</string>
   <string name="settings_observer">Settings Observer</string>
   <string name="waiting_for_changes">Waiting for changes…</string>

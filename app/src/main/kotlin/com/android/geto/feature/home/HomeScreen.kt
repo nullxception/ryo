@@ -1,6 +1,7 @@
 /*
  *
  *   Copyright 2023 Einstein Blanco
+ *   Copyright 2026 Chaldealabs
  *
  *   Licensed under the GNU General Public License v3.0 (the "License");
  *   you may not use this file except in compliance with the License.
@@ -17,22 +18,43 @@
  */
 package com.android.geto.feature.home
 
+import android.Manifest
+import android.content.pm.PackageManager
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.consumeWindowInsets
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LargeTopAppBar
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBarDefaults.enterAlwaysScrollBehavior
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteScaffold
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.ExperimentalComposeUiApi
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import androidx.core.content.ContextCompat
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.navigation.NavDestination
 import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.NavDestination.Companion.hierarchy
@@ -41,7 +63,9 @@ import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import com.android.geto.designsystem.component.WriteSecureSettingsDialog
 import com.android.geto.feature.home.navigation.HomeDestination
+import com.android.geto.R as DesignSystemR
 import kotlin.reflect.KClass
 
 @Composable
@@ -63,7 +87,7 @@ internal fun HomeRoute(
     )
 }
 
-@OptIn(ExperimentalMaterial3Api::class, ExperimentalComposeUiApi::class)
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun HomeScreen(
     modifier: Modifier = Modifier,
@@ -74,11 +98,30 @@ internal fun HomeScreen(
     builder: NavGraphBuilder.() -> Unit,
 ) {
     val navController = rememberNavController()
+    val context = LocalContext.current
+    val lifecycleOwner = LocalLifecycleOwner.current
+    var showWriteSecureSettingsDialog by remember { mutableStateOf(false) }
+    var hasPermission by remember {
+        mutableStateOf(
+            ContextCompat.checkSelfPermission(context, Manifest.permission.WRITE_SECURE_SETTINGS) == PackageManager.PERMISSION_GRANTED,
+        )
+    }
+
+    DisposableEffect(lifecycleOwner, context) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_RESUME) {
+                hasPermission = ContextCompat.checkSelfPermission(
+                    context,
+                    Manifest.permission.WRITE_SECURE_SETTINGS,
+                ) == PackageManager.PERMISSION_GRANTED
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+    }
 
     val topAppBarScrollBehavior = enterAlwaysScrollBehavior()
-
     val currentDestination = navController.currentBackStackEntryAsState().value?.destination
-
     val topBarTitleStringResource = topLevelDestinations.find { destination ->
         currentDestination.isTopLevelDestinationInHierarchy(destination.route)
     }?.label ?: topLevelDestinations.first().label
@@ -95,9 +138,7 @@ internal fun HomeScreen(
                     },
                     label = { Text(stringResource(id = destination.label)) },
                     selected = currentDestination.isTopLevelDestinationInHierarchy(destination.route),
-                    onClick = {
-                        onClickHomeDestination(navController, destination)
-                    },
+                    onClick = { onClickHomeDestination(navController, destination) },
                 )
             }
         },
@@ -105,27 +146,79 @@ internal fun HomeScreen(
         Scaffold(
             topBar = {
                 LargeTopAppBar(
-                    title = {
-                        Text(
-                            text = stringResource(id = topBarTitleStringResource),
-                        )
-                    },
+                    title = { Text(text = stringResource(id = topBarTitleStringResource)) },
                     scrollBehavior = topAppBarScrollBehavior,
                 )
             },
-            snackbarHost = {
-                SnackbarHost(hostState = snackbarHostState)
-            },
+            snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
         ) { paddingValues ->
-            NavHost(
+            Column(
                 modifier = modifier
                     .nestedScroll(topAppBarScrollBehavior.nestedScrollConnection)
                     .padding(paddingValues)
                     .consumeWindowInsets(paddingValues),
-                navController = navController,
-                startDestination = startDestination,
-                builder = builder,
-            )
+            ) {
+                if (!hasPermission) {
+                    PermissionWarningCard(onClickGrant = { showWriteSecureSettingsDialog = true })
+                }
+                NavHost(
+                    modifier = Modifier.weight(1f),
+                    navController = navController,
+                    startDestination = startDestination,
+                    builder = builder,
+                )
+            }
+            if (showWriteSecureSettingsDialog) {
+                WriteSecureSettingsDialog(
+                    onDismissRequest = {
+                        showWriteSecureSettingsDialog = false
+                        hasPermission = ContextCompat.checkSelfPermission(
+                            context,
+                            Manifest.permission.WRITE_SECURE_SETTINGS,
+                        ) == PackageManager.PERMISSION_GRANTED
+                    },
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun PermissionWarningCard(
+    onClickGrant: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Card(
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer),
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp, vertical = 8.dp),
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(16.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween,
+        ) {
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = stringResource(id = DesignSystemR.string.permission_required),
+                    style = MaterialTheme.typography.titleMedium,
+                    color = MaterialTheme.colorScheme.onErrorContainer,
+                )
+                Text(
+                    text = stringResource(id = DesignSystemR.string.write_secure_settings_warning),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onErrorContainer,
+                )
+            }
+            TextButton(onClick = onClickGrant) {
+                Text(
+                    text = stringResource(id = DesignSystemR.string.grant_permission),
+                    color = MaterialTheme.colorScheme.onErrorContainer,
+                )
+            }
         }
     }
 }

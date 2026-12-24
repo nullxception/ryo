@@ -151,6 +151,8 @@ dependencies {
     ksp(libs.room.compiler)
 
     debugImplementation(libs.androidx.compose.ui.tooling)
+    implementation(libs.shizuku.api)
+    implementation(libs.shizuku.provider)
 
     androidTestImplementation(libs.androidx.test.core.ktx)
     androidTestImplementation(libs.androidx.test.runner)

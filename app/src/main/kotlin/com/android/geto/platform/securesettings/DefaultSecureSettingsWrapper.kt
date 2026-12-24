@@ -1,6 +1,7 @@
 /*
  *
  *   Copyright 2023 Einstein Blanco
+ *   Copyright 2026 Chaldealabs
  *
  *   Licensed under the GNU General Public License v3.0 (the "License");
  *   you may not use this file except in compliance with the License.
@@ -17,8 +18,11 @@
  */
 package com.android.geto.platform.securesettings
 
+import android.Manifest
 import android.content.Context
+import android.content.pm.PackageManager
 import android.provider.Settings
+import androidx.core.content.ContextCompat
 import androidx.core.database.getLongOrNull
 import androidx.core.database.getStringOrNull
 import com.android.geto.domain.common.dispatcher.Dispatcher
@@ -46,6 +50,13 @@ internal class DefaultSecureSettingsWrapper @Inject constructor(
         Settings.NameValueTable.NAME,
         Settings.NameValueTable.VALUE,
     )
+
+    override fun hasWriteSecureSettingsPermission(): Boolean {
+        return ContextCompat.checkSelfPermission(
+            context,
+            Manifest.permission.WRITE_SECURE_SETTINGS,
+        ) == PackageManager.PERMISSION_GRANTED
+    }
 
     override suspend fun canWriteSecureSettings(
         settingType: SettingType,
