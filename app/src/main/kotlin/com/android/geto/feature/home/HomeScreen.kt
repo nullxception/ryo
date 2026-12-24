@@ -43,7 +43,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -71,6 +70,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavDestination
 import androidx.navigation.NavDestination.Companion.hasRoute
@@ -114,7 +114,6 @@ internal fun HomeRoute(
     )
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun HomeScreen(
     modifier: Modifier = Modifier,
@@ -146,27 +145,45 @@ internal fun HomeScreen(
                     navController = navController,
                     startDestination = startDestination,
                     enterTransition = {
-                        val forward = isForwardTransition(initialState.destination, targetState.destination)
+                        val forward =
+                            isForwardTransition(initialState.destination, targetState.destination)
                         enterSlideTransition(forward)
                     },
                     exitTransition = {
-                        val forward = isForwardTransition(initialState.destination, targetState.destination)
+                        val forward =
+                            isForwardTransition(initialState.destination, targetState.destination)
                         exitSlideTransition(forward)
                     },
                     popEnterTransition = {
-                        val forward = isForwardTransition(initialState.destination, targetState.destination, isPop = true)
+                        val forward = isForwardTransition(
+                            initialState.destination,
+                            targetState.destination,
+                            isPop = true
+                        )
                         enterSlideTransition(forward)
                     },
                     popExitTransition = {
-                        val forward = isForwardTransition(initialState.destination, targetState.destination, isPop = true)
+                        val forward = isForwardTransition(
+                            initialState.destination,
+                            targetState.destination,
+                            isPop = true
+                        )
                         exitSlideTransition(forward)
                     },
                     predictivePopEnterTransition = {
-                        val forward = isForwardTransition(initialState.destination, targetState.destination, isPop = true)
+                        val forward = isForwardTransition(
+                            initialState.destination,
+                            targetState.destination,
+                            isPop = true
+                        )
                         enterSlideTransition(forward)
                     },
                     predictivePopExitTransition = {
-                        val forward = isForwardTransition(initialState.destination, targetState.destination, isPop = true)
+                        val forward = isForwardTransition(
+                            initialState.destination,
+                            targetState.destination,
+                            isPop = true
+                        )
                         exitSlideTransition(forward)
                     },
                     builder = builder,
@@ -204,7 +221,7 @@ private fun HazeBottomNavigationBar(
         List(destinations.size) { MutableInteractionSource() }
     }
     val pressedItems = interactionSources.map { it.collectIsPressedAsState().value }
-    val isPressed = pressedItems.any { it }
+    val pressedIndex = pressedItems.indexOfFirst { it }.takeIf { it >= 0 }
 
     LaunchedEffect(selectedIndex) {
         dragPosition = selectedIndex.toFloat()
@@ -216,6 +233,7 @@ private fun HazeBottomNavigationBar(
     val animatedIndex by animateFloatAsState(
         targetValue = when {
             isDragging -> dragPosition
+            pressedIndex != null -> pressedIndex.toFloat()
             isSettling -> settledIndex.toFloat()
             else -> selectedIndex.toFloat()
         },
@@ -223,19 +241,14 @@ private fun HazeBottomNavigationBar(
         label = "bottom navigation selection",
     )
     val dragProgress by animateFloatAsState(
-        targetValue = if (isDragging || isPressed) 1f else 0f,
+        targetValue = if (isDragging || pressedIndex != null) 1f else 0f,
         animationSpec = spring(stiffness = 420f, dampingRatio = 0.7f),
         label = "bottom navigation drag progress",
     )
-    val indicatorScaleX by animateFloatAsState(
-        targetValue = 1f + 0.3f * dragProgress,
+    val indicatorScale by animateFloatAsState(
+        targetValue = 1f + 0.35f * dragProgress,
         animationSpec = spring(stiffness = 420f, dampingRatio = 0.62f),
         label = "bottom navigation drag stretch",
-    )
-    val indicatorScaleY by animateFloatAsState(
-        targetValue = 1f + 0.2f * dragProgress,
-        animationSpec = spring(stiffness = 420f, dampingRatio = 0.62f),
-        label = "bottom navigation drag squash",
     )
 
     val shape = RoundedCornerShape(50)
@@ -276,7 +289,7 @@ private fun HazeBottomNavigationBar(
             .fillMaxWidth()
             .navigationBarsPadding()
             .padding(horizontal = 16.dp, vertical = 8.dp)
-            .height(64.dp),
+            .height(58.dp),
     ) {
         val itemWidth = maxWidth / destinations.size
         val density = LocalDensity.current
@@ -308,13 +321,13 @@ private fun HazeBottomNavigationBar(
 
         Box(
             modifier = Modifier
-                .offset(x = itemWidth * animatedIndex)
+                .offset { IntOffset(x = (itemWidth * animatedIndex).roundToPx(), y = 0) }
                 .width(itemWidth)
                 .fillMaxHeight()
-                .padding(4.dp)
+                .padding(6.dp)
                 .graphicsLayer {
-                    scaleX = indicatorScaleX
-                    scaleY = indicatorScaleY
+                    scaleX = indicatorScale
+                    scaleY = indicatorScale
                 }
                 .clip(shape)
                 .hazeBlur(
@@ -327,7 +340,6 @@ private fun HazeBottomNavigationBar(
         Row(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(4.dp)
                 .draggable(
                     state = dragState,
                     orientation = Orientation.Horizontal,
@@ -358,9 +370,14 @@ private fun HazeBottomNavigationBar(
                             interactionSource = interactionSources[index],
                             indication = null,
                             role = Role.Tab,
-                        ) { onSelect(destination) }
-                        .semantics { this.selected = selected }
-                        .padding(vertical = 8.dp),
+                        ) {
+                            if (index != selectedIndex) {
+                                settledIndex = index
+                                isSettling = true
+                            }
+                            onSelect(destination)
+                        }
+                        .semantics { this.selected = selected },
                     contentAlignment = Alignment.Center,
                 ) {
                     val capsuleProximity =
