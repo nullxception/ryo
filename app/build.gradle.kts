@@ -17,8 +17,8 @@
  *
  */
 
-import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 import org.jetbrains.kotlin.compose.compiler.gradle.ComposeCompilerGradlePluginExtension
+import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
     alias(libs.plugins.android.application)
@@ -38,7 +38,7 @@ android {
     defaultConfig {
         applicationId = "id.chaldea.ryo"
         minSdk = 24
-        targetSdk = 36
+        targetSdk = 37
         versionCode = 173
         versionName = "1.17.3"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
@@ -102,7 +102,12 @@ room {
 }
 
 protobuf {
-    protoc { artifact = libs.protobuf.protoc.get().toString() }
+    protoc {
+        artifact =
+            libs.protobuf.protoc
+                .get()
+                .toString()
+    }
     generateProtoTasks {
         all().forEach { task ->
             task.builtins {
