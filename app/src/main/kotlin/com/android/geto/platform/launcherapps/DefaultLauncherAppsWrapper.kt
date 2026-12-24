@@ -1,6 +1,7 @@
 /*
  *
  *   Copyright 2023 Einstein Blanco
+ *   Copyright 2026 Chaldealabs
  *
  *   Licensed under the GNU General Public License v3.0 (the "License");
  *   you may not use this file except in compliance with the License.
@@ -30,7 +31,6 @@ import com.android.geto.domain.common.dispatcher.GetoDispatchers.Default
 import com.android.geto.domain.model.LauncherAppsActivityInfo
 import com.android.geto.domain.platform.LauncherAppsWrapper
 import com.android.geto.domain.platform.PackageManagerWrapper
-import com.android.geto.platform.drawable.AndroidDrawableWrapper
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.channels.awaitClose
@@ -46,7 +46,6 @@ import javax.inject.Inject
 internal class DefaultLauncherAppsWrapper @Inject constructor(
     @param:Dispatcher(Default) private val defaultDispatcher: CoroutineDispatcher,
     @param:ApplicationContext private val context: Context,
-    private val androidDrawableWrapper: AndroidDrawableWrapper,
     private val packageManagerWrapper: PackageManagerWrapper,
 ) : LauncherAppsWrapper,
     AndroidLauncherAppsWrapper {
@@ -73,6 +72,7 @@ internal class DefaultLauncherAppsWrapper @Inject constructor(
                 packageName: String?,
                 user: UserHandle?,
             ) {
+                packageManagerWrapper.invalidatePackageCache(packageName)
                 launch {
                     getActivityList()
                 }
@@ -82,6 +82,7 @@ internal class DefaultLauncherAppsWrapper @Inject constructor(
                 packageName: String?,
                 user: UserHandle?,
             ) {
+                packageManagerWrapper.invalidatePackageCache(packageName)
                 launch {
                     getActivityList()
                 }
@@ -91,6 +92,7 @@ internal class DefaultLauncherAppsWrapper @Inject constructor(
                 packageName: String?,
                 user: UserHandle?,
             ) {
+                packageManagerWrapper.invalidatePackageCache(packageName)
                 launch {
                     getActivityList()
                 }
@@ -101,6 +103,7 @@ internal class DefaultLauncherAppsWrapper @Inject constructor(
                 user: UserHandle?,
                 replacing: Boolean,
             ) {
+                packageNames?.forEach(packageManagerWrapper::invalidatePackageCache)
                 launch {
                     getActivityList()
                 }
@@ -111,6 +114,7 @@ internal class DefaultLauncherAppsWrapper @Inject constructor(
                 user: UserHandle?,
                 replacing: Boolean,
             ) {
+                packageNames?.forEach(packageManagerWrapper::invalidatePackageCache)
                 launch {
                     getActivityList()
                 }
@@ -130,13 +134,15 @@ internal class DefaultLauncherAppsWrapper @Inject constructor(
     private suspend fun LauncherActivityInfo.toLauncherAppsActivityInfo(): LauncherAppsActivityInfo = LauncherAppsActivityInfo(
         componentName = componentName.flattenToString(),
         packageName = applicationInfo.packageName,
-        activityIcon = androidDrawableWrapper.toByteArray(drawable = getIcon(0)),
+        activityIcon = null,
         activityLabel = label.toString(),
         firstInstallTime = firstInstallTime,
         lastUpdateTime = packageManagerWrapper.getLastInstallTime(packageName = applicationInfo.packageName),
         isSystem = packageManagerWrapper.isSystem(flags = applicationInfo.flags),
 
     )
+
+    override suspend fun getActivityIcon(componentName: String): ByteArray? = packageManagerWrapper.getActivityIcon(componentName)
 
     override fun startMainActivity(componentName: String) {
         try {

@@ -36,6 +36,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.ListItem
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SearchBar
 import androidx.compose.material3.SearchBarDefaults
 import androidx.compose.material3.Text
@@ -63,6 +64,7 @@ import com.android.geto.domain.model.LauncherAppsActivityInfoData
 import com.android.geto.domain.model.SortLauncherAppsActivityInfo
 import com.android.geto.domain.model.SortOrderLauncherAppsActivityInfo
 import com.android.geto.feature.apps.dialog.SortLauncherAppsActivityInfoDialog
+import com.android.geto.ui.local.LocalLauncherApps
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.debounce
@@ -261,6 +263,17 @@ private fun AppItem(
         activityLabel: String,
     ) -> Unit,
 ) {
+    val launcherApps = LocalLauncherApps.current
+    var activityIcon by remember(launcherAppsActivityInfo.componentName, launcherAppsActivityInfo.lastUpdateTime) {
+        mutableStateOf(launcherAppsActivityInfo.activityIcon)
+    }
+
+    LaunchedEffect(launcherApps, launcherAppsActivityInfo.componentName, launcherAppsActivityInfo.lastUpdateTime) {
+        if (activityIcon == null) {
+            activityIcon = launcherApps.getActivityIcon(launcherAppsActivityInfo.componentName)
+        }
+    }
+
     ListItem(
         modifier = modifier
             .clickable {
@@ -277,12 +290,14 @@ private fun AppItem(
         supportingContent = {
             Text(
                 text = launcherAppsActivityInfo.packageName,
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         },
         leadingContent = {
             AsyncImage(
                 modifier = Modifier.size(50.dp),
-                model = launcherAppsActivityInfo.activityIcon,
+                model = activityIcon,
                 contentDescription = null,
             )
         },
