@@ -1,6 +1,7 @@
 /*
  *
  *   Copyright 2023 Einstein Blanco
+ *   Copyright 2026 Chaldealabs
  *
  *   Licensed under the GNU General Public License v3.0 (the "License");
  *   you may not use this file except in compliance with the License.
@@ -24,6 +25,7 @@ import com.android.geto.domain.model.LauncherAppsActivityInfoData
 import com.android.geto.domain.model.SortLauncherAppsActivityInfo
 import com.android.geto.domain.model.SortOrderLauncherAppsActivityInfo
 import com.android.geto.domain.platform.LauncherAppsWrapper
+import com.android.geto.domain.repository.AppSettingsRepository
 import com.android.geto.domain.repository.UserDataRepository
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.flow.Flow
@@ -34,13 +36,15 @@ import javax.inject.Inject
 class GetLauncherAppsActivityInfosUseCase @Inject constructor(
     private val launcherAppsWrapper: LauncherAppsWrapper,
     private val userDataRepository: UserDataRepository,
+    private val appSettingsRepository: AppSettingsRepository,
     @param:Dispatcher(GetoDispatchers.Default) private val defaultDispatcher: CoroutineDispatcher,
 ) {
     operator fun invoke(textFlow: Flow<String?>) = combine(
         textFlow,
         launcherAppsWrapper.getActivityListFlow(),
         userDataRepository.userData,
-    ) { text, launcherAppsActivityInfos, userData ->
+        appSettingsRepository.appSettingsFlow,
+    ) { text, launcherAppsActivityInfos, userData, appSettings ->
         val comparator = when (userData.sortLauncherAppsActivityInfo) {
             SortLauncherAppsActivityInfo.Name -> {
                 compareBy(String.CASE_INSENSITIVE_ORDER) { it.activityLabel }
@@ -82,6 +86,7 @@ class GetLauncherAppsActivityInfosUseCase @Inject constructor(
                     )
                 }
             },
+            configuredComponentNames = appSettings.mapTo(mutableSetOf()) { it.componentName },
             userData = userData,
         )
     }.flowOn(defaultDispatcher)

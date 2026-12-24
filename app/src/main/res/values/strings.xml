@@ -19,6 +19,8 @@
 <resources>
   <string name="app_name">Ryo</string>
   <string name="apps">Apps</string>
+  <string name="configured">Configured</string>
+  <string name="all_apps">All apps</string>
   <string name="settings">Settings</string>
   <string name="dynamic_theme">Dynamic Theme</string>
   <string name="change">Change</string>

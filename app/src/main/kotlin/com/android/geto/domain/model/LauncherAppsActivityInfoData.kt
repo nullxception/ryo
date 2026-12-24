@@ -1,6 +1,7 @@
 /*
  *
  *   Copyright 2023 Einstein Blanco
+ *   Copyright 2026 Chaldealabs
  *
  *   Licensed under the GNU General Public License v3.0 (the "License");
  *   you may not use this file except in compliance with the License.
@@ -19,5 +20,6 @@ package com.android.geto.domain.model
 
 data class LauncherAppsActivityInfoData(
     val launcherAppsActivityInfos: List<LauncherAppsActivityInfo>,
+    val configuredComponentNames: Set<String>,
     val userData: UserData,
 )
