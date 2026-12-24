@@ -69,12 +69,6 @@ android {
         jniLibs.keepDebugSymbols.add("**/*.so")
         resources.excludes += "/META-INF/{AL2.0,LGPL2.1}"
     }
-
-    sourceSets {
-        getByName("androidTest") {
-            assets.directories.add(file("schemas").absolutePath)
-        }
-    }
 }
 
 kotlin.compilerOptions {
@@ -161,11 +155,4 @@ dependencies {
     debugImplementation(libs.androidx.compose.ui.tooling)
     implementation(libs.shizuku.api)
     implementation(libs.shizuku.provider)
-
-    androidTestImplementation(libs.androidx.test.core.ktx)
-    androidTestImplementation(libs.androidx.test.runner)
-    androidTestImplementation(libs.androidx.test.rules)
-    androidTestImplementation(libs.androidx.test.ext.junit.ktx)
-    androidTestImplementation(libs.kotlinx.coroutines.test)
-    androidTestImplementation(libs.room.testing)
 }
