@@ -32,7 +32,7 @@ plugins {
 
 android {
     namespace = "com.android.geto"
-    compileSdk = 36
+    compileSdk = 37
 
     defaultConfig {
         applicationId = "id.chaldea.ryo"

@@ -1,6 +1,7 @@
 /*
  *
  *   Copyright 2023 Einstein Blanco
+ *   Copyright 2026 Chaldealabs
  *
  *   Licensed under the GNU General Public License v3.0 (the "License");
  *   you may not use this file except in compliance with the License.
@@ -52,6 +53,30 @@ fun GetoNavHost(navController: NavHostController) {
     NavHost(
         navController = navController,
         startDestination = HomeRouteData::class,
+        enterTransition = {
+            val forward = isForwardTransition(initialState.destination, targetState.destination)
+            enterSlideTransition(forward)
+        },
+        exitTransition = {
+            val forward = isForwardTransition(initialState.destination, targetState.destination)
+            exitSlideTransition(forward)
+        },
+        popEnterTransition = {
+            val forward = isForwardTransition(initialState.destination, targetState.destination, isPop = true)
+            enterSlideTransition(forward)
+        },
+        popExitTransition = {
+            val forward = isForwardTransition(initialState.destination, targetState.destination, isPop = true)
+            exitSlideTransition(forward)
+        },
+        predictivePopEnterTransition = {
+            val forward = isForwardTransition(initialState.destination, targetState.destination, isPop = true)
+            enterSlideTransition(forward)
+        },
+        predictivePopExitTransition = {
+            val forward = isForwardTransition(initialState.destination, targetState.destination, isPop = true)
+            exitSlideTransition(forward)
+        },
     ) {
         homeScreen(
             snackbarHostState = snackbarHostState,

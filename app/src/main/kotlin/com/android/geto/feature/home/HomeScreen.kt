@@ -66,6 +66,9 @@ import androidx.navigation.compose.rememberNavController
 import com.android.geto.designsystem.component.WriteSecureSettingsDialog
 import com.android.geto.feature.home.navigation.HomeDestination
 import com.android.geto.R as DesignSystemR
+import com.android.geto.navigation.enterSlideTransition
+import com.android.geto.navigation.exitSlideTransition
+import com.android.geto.navigation.isForwardTransition
 import kotlin.reflect.KClass
 
 @Composable
@@ -165,6 +168,30 @@ internal fun HomeScreen(
                     modifier = Modifier.weight(1f),
                     navController = navController,
                     startDestination = startDestination,
+                    enterTransition = {
+                        val forward = isForwardTransition(initialState.destination, targetState.destination)
+                        enterSlideTransition(forward)
+                    },
+                    exitTransition = {
+                        val forward = isForwardTransition(initialState.destination, targetState.destination)
+                        exitSlideTransition(forward)
+                    },
+                    popEnterTransition = {
+                        val forward = isForwardTransition(initialState.destination, targetState.destination, isPop = true)
+                        enterSlideTransition(forward)
+                    },
+                    popExitTransition = {
+                        val forward = isForwardTransition(initialState.destination, targetState.destination, isPop = true)
+                        exitSlideTransition(forward)
+                    },
+                    predictivePopEnterTransition = {
+                        val forward = isForwardTransition(initialState.destination, targetState.destination, isPop = true)
+                        enterSlideTransition(forward)
+                    },
+                    predictivePopExitTransition = {
+                        val forward = isForwardTransition(initialState.destination, targetState.destination, isPop = true)
+                        exitSlideTransition(forward)
+                    },
                     builder = builder,
                 )
             }
