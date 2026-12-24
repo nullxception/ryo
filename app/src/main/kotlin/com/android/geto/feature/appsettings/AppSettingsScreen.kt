@@ -310,6 +310,7 @@ internal fun AppSettingsScreen(
         GetPinShortcutResult.RequestPinShortcut -> {
             RequestPinShortcutDialog(
                 icon = activityIcon,
+                initialLabel = appSettingsRouteData.activityLabel,
                 onDismissRequest = onResetGetPinShortcutResult,
                 onRequestPinShortcut = onRequestPinShortcut,
             )

@@ -51,6 +51,7 @@ import com.android.geto.domain.model.GetoShortcutInfoCompat
 internal fun RequestPinShortcutDialog(
     modifier: Modifier = Modifier,
     icon: ByteArray?,
+    initialLabel: String = "",
     onDismissRequest: () -> Unit,
     onRequestPinShortcut: (
         icon: ByteArray?,
@@ -58,11 +59,11 @@ internal fun RequestPinShortcutDialog(
         longLabel: String,
     ) -> Unit,
 ) {
-    var shortLabel by remember { mutableStateOf("") }
+    var shortLabel by remember { mutableStateOf(initialLabel) }
 
     var showShortLabelError by remember { mutableStateOf(false) }
 
-    var longLabel by remember { mutableStateOf("") }
+    var longLabel by remember { mutableStateOf(initialLabel) }
 
     var showLongLabelError by remember { mutableStateOf(false) }
 
