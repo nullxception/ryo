@@ -18,6 +18,20 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission
+        android:name="android.permission.WRITE_SECURE_SETTINGS"
+        tools:ignore="ProtectedPermissions" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
+
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.LAUNCHER" />
+        </intent>
+    </queries>
+
     <application
         android:name=".GetoApplication"
         android:allowBackup="true"
@@ -43,6 +57,19 @@
             android:name=".activity.shortcut.ShortcutActivity"
             android:excludeFromRecents="true"
             android:theme="@style/Theme.Geto.Shortcut" />
+
+        <service
+            android:name=".platform.service.SettingsObserverService"
+            android:exported="false"
+            android:foregroundServiceType="dataSync" />
+
+        <receiver
+            android:name=".platform.broadcastreceiver.RevertSettingsBroadcastReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="ACTION_REVERT_SETTINGS" />
+            </intent-filter>
+        </receiver>
 
     </application>
 

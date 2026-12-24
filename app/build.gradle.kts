@@ -16,25 +16,32 @@
  *
  */
 
+import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+import org.jetbrains.kotlin.compose.compiler.gradle.ComposeCompilerGradlePluginExtension
+
 plugins {
-    alias(libs.plugins.com.android.geto.application)
-    alias(libs.plugins.com.android.geto.hilt)
+    alias(libs.plugins.android.application)
+    alias(libs.plugins.compose)
+    alias(libs.plugins.hilt)
     alias(libs.plugins.kotlin.serialization)
+    alias(libs.plugins.ksp)
+    alias(libs.plugins.room)
+    alias(libs.plugins.protobuf)
 }
 
 android {
     namespace = "com.android.geto"
+    compileSdk = 36
 
     defaultConfig {
         applicationId = "com.android.geto"
+        minSdk = 24
+        targetSdk = 36
         versionCode = 173
         versionName = "1.17.3"
-
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
-        vectorDrawables {
-            useSupportLibrary = true
-        }
+        vectorDrawables.useSupportLibrary = true
     }
 
     buildTypes {
@@ -44,32 +51,70 @@ android {
         release {
             isMinifyEnabled = true
             isShrinkResources = true
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
+        }
+    }
 
-            proguardFiles(
-                getDefaultProguardFile("proguard-android-optimize.txt"),
-                "proguard-rules.pro",
-            )
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_11
+        targetCompatibility = JavaVersion.VERSION_11
+        isCoreLibraryDesugaringEnabled = true
+    }
+
+    buildFeatures.compose = true
+
+    packaging {
+        jniLibs.keepDebugSymbols.add("**/*.so")
+        resources.excludes += "/META-INF/{AL2.0,LGPL2.1}"
+    }
+
+    sourceSets {
+        getByName("androidTest") {
+            assets.directories.add(file("schemas").absolutePath)
+        }
+    }
+}
+
+kotlin.compilerOptions {
+    jvmTarget.set(JvmTarget.JVM_11)
+}
+
+extensions.configure<ComposeCompilerGradlePluginExtension> {
+    stabilityConfigurationFiles.add(rootProject.layout.projectDirectory.file("compose_compiler_config.conf"))
+
+    val projectBuildDirectory = rootProject.layout.buildDirectory.dir(projectDir.toRelativeString(rootDir))
+    if (providers.gradleProperty("enableComposeCompilerMetrics").orNull?.toBoolean() == true) {
+        metricsDestination.set(projectBuildDirectory.map { it.dir("compose-metrics") })
+    }
+    if (providers.gradleProperty("enableComposeCompilerReports").orNull?.toBoolean() == true) {
+        reportsDestination.set(projectBuildDirectory.map { it.dir("compose-reports") })
+    }
+}
+
+ksp {
+    arg("room.generateKotlin", "true")
+}
+
+room {
+    schemaDirectory("$projectDir/schemas")
+}
+
+protobuf {
+    protoc { artifact = libs.protobuf.protoc.get().toString() }
+    generateProtoTasks {
+        all().forEach { task ->
+            task.builtins {
+                register("java") { option("lite") }
+                register("kotlin") { option("lite") }
+            }
         }
     }
 }
 
 dependencies {
-    implementation(projects.common)
-    implementation(projects.designSystem)
-    implementation(projects.data.repository)
-    implementation(projects.domain.common)
-    implementation(projects.domain.platform)
-    implementation(projects.domain.repository)
-    implementation(projects.domain.useCase)
+    coreLibraryDesugaring(libs.android.desugarJdkLibs)
 
-    implementation(projects.feature.apps)
-    implementation(projects.feature.appSettings)
-    implementation(projects.feature.home)
-    implementation(projects.feature.settings)
-
-    implementation(projects.platform)
-    implementation(projects.ui)
-
+    implementation(platform(libs.androidx.compose.bom))
     implementation(libs.accompanist.permissions)
     implementation(libs.androidx.activity.ktx)
     implementation(libs.androidx.activity.compose)
@@ -78,11 +123,38 @@ dependencies {
     implementation(libs.androidx.lifecycle.viewmodel.compose)
     implementation(libs.androidx.lifecycle.viewmodel.ktx)
     implementation(libs.androidx.lifecycle.runtime.ktx)
+    implementation(libs.androidx.lifecycle.runtime.compose)
     implementation(libs.androidx.navigation.compose)
+    implementation(libs.androidx.hilt.lifecycle.viewmodel.compose)
+    implementation(libs.androidx.hilt.navigation.compose)
+    implementation(libs.androidx.compose.foundation)
+    implementation(libs.androidx.compose.foundation.layout)
+    implementation(libs.androidx.compose.material3)
+    implementation(libs.androidx.compose.material3.adaptive.navigation.suite)
+    implementation(libs.androidx.compose.material.iconsExtended)
+    implementation(libs.androidx.compose.runtime)
+    implementation(libs.androidx.compose.ui.tooling.preview)
+    implementation(libs.coil.kt.compose)
+    implementation(libs.androidx.dataStore.core)
+    implementation(libs.gson)
+    implementation(libs.hilt.android)
+    implementation(libs.javax.inject)
+    implementation(libs.kotlinx.coroutines.core)
     implementation(libs.kotlinx.serialization.json)
+    implementation(libs.protobuf.kotlin.lite)
+    implementation(libs.room.runtime)
+    implementation(libs.room.ktx)
+
+    ksp(libs.hilt.compiler)
+    ksp(libs.kotlin.metadata.jvm)
+    ksp(libs.room.compiler)
+
+    debugImplementation(libs.androidx.compose.ui.tooling)
 
     androidTestImplementation(libs.androidx.test.core.ktx)
     androidTestImplementation(libs.androidx.test.runner)
     androidTestImplementation(libs.androidx.test.rules)
     androidTestImplementation(libs.androidx.test.ext.junit.ktx)
+    androidTestImplementation(libs.kotlinx.coroutines.test)
+    androidTestImplementation(libs.room.testing)
 }

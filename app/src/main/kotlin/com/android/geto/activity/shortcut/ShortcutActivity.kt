@@ -75,8 +75,8 @@ class ShortcutActivity : ComponentActivity() {
                                         notificationId = notificationId,
                                         componentName = componentName,
                                         icon = shortcutActivityUiState.applicationIcon,
-                                        contentTitle = getString(com.android.geto.feature.appsettings.R.string.geto_settings),
-                                        contentText = getString(com.android.geto.feature.appsettings.R.string.apply_success),
+                                        contentTitle = getString(com.android.geto.R.string.geto_settings),
+                                        contentText = getString(com.android.geto.R.string.apply_success),
                                     ),
                                 )
 
@@ -92,8 +92,8 @@ class ShortcutActivity : ComponentActivity() {
                                         notificationId = notificationId,
                                         componentName = componentName,
                                         icon = shortcutActivityUiState.applicationIcon,
-                                        contentTitle = getString(com.android.geto.feature.appsettings.R.string.geto_settings),
-                                        contentText = getString(com.android.geto.feature.appsettings.R.string.apply_failure),
+                                        contentTitle = getString(com.android.geto.R.string.geto_settings),
+                                        contentText = getString(com.android.geto.R.string.apply_failure),
                                     ),
                                 )
 
@@ -107,8 +107,8 @@ class ShortcutActivity : ComponentActivity() {
                                         notificationId = notificationId,
                                         componentName = componentName,
                                         icon = shortcutActivityUiState.applicationIcon,
-                                        contentTitle = getString(com.android.geto.feature.appsettings.R.string.geto_settings),
-                                        contentText = getString(com.android.geto.feature.appsettings.R.string.no_permission),
+                                        contentTitle = getString(com.android.geto.R.string.geto_settings),
+                                        contentText = getString(com.android.geto.R.string.no_permission),
                                     ),
                                 )
 
@@ -122,8 +122,8 @@ class ShortcutActivity : ComponentActivity() {
                                         notificationId = notificationId,
                                         componentName = componentName,
                                         icon = shortcutActivityUiState.applicationIcon,
-                                        contentTitle = getString(com.android.geto.feature.appsettings.R.string.geto_settings),
-                                        contentText = getString(com.android.geto.feature.appsettings.R.string.settings_has_invalid_values),
+                                        contentTitle = getString(com.android.geto.R.string.geto_settings),
+                                        contentText = getString(com.android.geto.R.string.settings_has_invalid_values),
                                     ),
                                 )
 
@@ -137,8 +137,8 @@ class ShortcutActivity : ComponentActivity() {
                                         notificationId = notificationId,
                                         componentName = componentName,
                                         icon = shortcutActivityUiState.applicationIcon,
-                                        contentTitle = getString(com.android.geto.feature.appsettings.R.string.geto_settings),
-                                        contentText = getString(com.android.geto.feature.appsettings.R.string.empty_app_settings_list),
+                                        contentTitle = getString(com.android.geto.R.string.geto_settings),
+                                        contentText = getString(com.android.geto.R.string.empty_app_settings_list),
                                     ),
                                 )
 
@@ -152,8 +152,8 @@ class ShortcutActivity : ComponentActivity() {
                                         notificationId = notificationId,
                                         componentName = componentName,
                                         icon = shortcutActivityUiState.applicationIcon,
-                                        contentTitle = getString(com.android.geto.feature.appsettings.R.string.geto_settings),
-                                        contentText = getString(com.android.geto.feature.appsettings.R.string.app_settings_disabled),
+                                        contentTitle = getString(com.android.geto.R.string.geto_settings),
+                                        contentText = getString(com.android.geto.R.string.app_settings_disabled),
                                     ),
                                 )
 
@@ -192,7 +192,7 @@ class ShortcutActivity : ComponentActivity() {
             this,
             AndroidNotificationManagerWrapper.NOTIFICATION_CHANNEL_ID,
         ).apply {
-            setSmallIcon(com.android.geto.platform.R.drawable.baseline_settings_24)
+            setSmallIcon(com.android.geto.R.drawable.baseline_settings_24)
 
             icon?.let {
                 setLargeIcon(Icon.createWithData(icon, 0, it.size))
@@ -202,8 +202,8 @@ class ShortcutActivity : ComponentActivity() {
             setContentText(contentText)
             setPriority(NotificationCompat.PRIORITY_DEFAULT)
             addAction(
-                com.android.geto.platform.R.drawable.baseline_settings_24,
-                getString(com.android.geto.platform.R.string.revert),
+                com.android.geto.R.drawable.baseline_settings_24,
+                getString(com.android.geto.R.string.revert),
                 revertPendingIntent,
             )
         }.build()

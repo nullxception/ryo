@@ -17,7 +17,6 @@
  */
 
 pluginManagement {
-    includeBuild("build-logic")
     repositories {
         google()
         mavenCentral()
@@ -33,23 +32,5 @@ dependencyResolutionManagement {
     }
 }
 
-enableFeaturePreview("TYPESAFE_PROJECT_ACCESSORS")
 rootProject.name = "Geto"
 include(":app")
-include(":common")
-include(":data:datastore")
-include(":data:datastore-proto")
-include(":data:repository")
-include(":data:room")
-include(":design-system")
-include(":domain:common")
-include(":domain:model")
-include(":domain:platform")
-include(":domain:repository")
-include(":domain:use-case")
-include(":feature:apps")
-include(":feature:app-settings")
-include(":feature:home")
-include(":feature:settings")
-include(":platform")
-include(":ui")
