@@ -132,7 +132,6 @@ dependencies {
     implementation(libs.androidx.compose.foundation.layout)
     implementation(libs.androidx.compose.material3)
     implementation(libs.androidx.compose.material.iconsExtended)
-    implementation(libs.backdrop)
     implementation(libs.haze)
     implementation(libs.haze.blur)
     implementation(libs.androidx.compose.runtime)

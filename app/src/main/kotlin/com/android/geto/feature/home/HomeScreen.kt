@@ -20,6 +20,7 @@ package com.android.geto.feature.home
 
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.gestures.draggable
@@ -30,6 +31,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
@@ -57,7 +59,13 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -76,13 +84,13 @@ import com.android.geto.feature.home.navigation.HomeDestination
 import com.android.geto.navigation.enterSlideTransition
 import com.android.geto.navigation.exitSlideTransition
 import com.android.geto.navigation.isForwardTransition
-import com.kyant.backdrop.Backdrop
-import com.kyant.backdrop.backdrops.layerBackdrop
-import com.kyant.backdrop.backdrops.rememberLayerBackdrop
-import com.kyant.backdrop.drawBackdrop
-import com.kyant.backdrop.effects.blur
-import com.kyant.backdrop.effects.lens
-import com.kyant.backdrop.effects.vibrancy
+import dev.chrisbanes.haze.HazeInput
+import dev.chrisbanes.haze.HazeState
+import dev.chrisbanes.haze.blur.HazeBlurStyle
+import dev.chrisbanes.haze.blur.HazeColorEffect
+import dev.chrisbanes.haze.blur.hazeBlur
+import dev.chrisbanes.haze.hazeSource
+import dev.chrisbanes.haze.rememberHazeState
 import kotlin.math.abs
 import kotlin.math.roundToInt
 import kotlin.reflect.KClass
@@ -119,17 +127,17 @@ internal fun HomeScreen(
     val navController = rememberNavController()
     val currentDestination = navController.currentBackStackEntryAsState().value?.destination
 
-    val backdrop = rememberLayerBackdrop()
+    val hazeState = rememberHazeState()
 
     Box(modifier = modifier.fillMaxSize()) {
         Scaffold(
             modifier = Modifier.fillMaxSize(),
-            contentWindowInsets = androidx.compose.foundation.layout.WindowInsets(0, 0, 0, 0),
+            contentWindowInsets = WindowInsets(0, 0, 0, 0),
             snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
         ) { paddingValues ->
             Column(
                 modifier = Modifier
-                    .layerBackdrop(backdrop)
+                    .hazeSource(hazeState)
                     .padding(paddingValues)
                     .consumeWindowInsets(paddingValues),
             ) {
@@ -166,24 +174,24 @@ internal fun HomeScreen(
             }
         }
 
-        LiquidBottomNavigationBar(
+        HazeBottomNavigationBar(
             modifier = Modifier.align(Alignment.BottomCenter),
             destinations = topLevelDestinations,
             selectedIndex = topLevelDestinations.indexOfFirst { destination ->
                 currentDestination.isTopLevelDestinationInHierarchy(destination.route)
             }.coerceAtLeast(0),
-            backdrop = backdrop,
+            hazeState = hazeState,
             onSelect = { destination -> onClickHomeDestination(navController, destination) },
         )
     }
 }
 
 @Composable
-private fun LiquidBottomNavigationBar(
+private fun HazeBottomNavigationBar(
     modifier: Modifier = Modifier,
     destinations: List<HomeDestination>,
     selectedIndex: Int,
-    backdrop: Backdrop,
+    hazeState: HazeState,
     onSelect: (HomeDestination) -> Unit,
 ) {
     if (destinations.isEmpty()) return
@@ -229,17 +237,46 @@ private fun LiquidBottomNavigationBar(
         animationSpec = spring(stiffness = 420f, dampingRatio = 0.62f),
         label = "bottom navigation drag squash",
     )
+
     val shape = RoundedCornerShape(50)
-    val surfaceColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.55f)
-    val selectedSurfaceColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.12f)
+    val containerColor = MaterialTheme.colorScheme.surfaceContainer
+    val isLight = containerColor.luminance() >= 0.5f
+    val tintAlpha = if (isLight) 0.6f else 0.65f
+    val barStyle = remember(containerColor, isLight, tintAlpha) {
+        HazeBlurStyle {
+            blurRadius(24.dp)
+            backgroundColor(containerColor)
+            colorEffects(
+                listOf(HazeColorEffect.tint(containerColor.copy(alpha = tintAlpha))),
+            )
+        }
+    }
+    val indicatorStyle = remember(isLight) {
+        HazeBlurStyle {
+            blurRadius(16.dp)
+            backgroundColor(Color.Transparent)
+            colorEffects(
+                listOf(HazeColorEffect.tint(Color.White.copy(alpha = if (isLight) 0.22f else 0.12f))),
+            )
+        }
+    }
+    val rimBrush = remember(isLight) {
+        Brush.verticalGradient(
+            colors = listOf(
+                Color.White.copy(alpha = if (isLight) 0.75f else 0.22f),
+                Color.White.copy(alpha = if (isLight) 0.2f else 0.06f),
+            ),
+        )
+    }
+    val outlineColor = Color.White.copy(alpha = if (isLight) 0.5f else 0.18f)
 
     BoxWithConstraints(
         modifier = modifier
-            .widthIn(max = 260.dp)
+            .widthIn(max = 280.dp)
             .fillMaxWidth()
             .navigationBarsPadding()
             .padding(horizontal = 16.dp, vertical = 8.dp)
-            .height(60.dp),
+            .height(64.dp),
     ) {
         val itemWidth = maxWidth / destinations.size
         val density = LocalDensity.current
@@ -254,16 +291,19 @@ private fun LiquidBottomNavigationBar(
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .drawBackdrop(
-                    backdrop = backdrop,
-                    shape = { shape },
-                    effects = {
-                        vibrancy()
-                        blur(3.dp.toPx())
-                        lens(28.dp.toPx(), 46.dp.toPx(), chromaticAberration = true)
-                    },
-                    onDrawSurface = { drawRect(surfaceColor) },
-                ),
+                .shadow(
+                    elevation = 8.dp,
+                    shape = shape,
+                    clip = false,
+                    ambientColor = Color.Black.copy(alpha = 0.12f),
+                    spotColor = Color.Black.copy(alpha = 0.12f),
+                )
+                .clip(shape)
+                .hazeBlur(
+                    input = HazeInput.Backdrop(hazeState),
+                    style = barStyle,
+                )
+                .border(1.dp, rimBrush, shape),
         )
 
         Box(
@@ -276,16 +316,12 @@ private fun LiquidBottomNavigationBar(
                     scaleX = indicatorScaleX
                     scaleY = indicatorScaleY
                 }
-                .drawBackdrop(
-                    backdrop = backdrop,
-                    shape = { shape },
-                    effects = {
-                        vibrancy()
-                        blur(2.dp.toPx())
-                        lens(20.dp.toPx(), 34.dp.toPx(), chromaticAberration = true)
-                    },
-                    onDrawSurface = { drawRect(selectedSurfaceColor) },
-                ),
+                .clip(shape)
+                .hazeBlur(
+                    input = HazeInput.Sources(hazeState),
+                    style = indicatorStyle,
+                )
+                .border(1.dp, outlineColor, shape),
         )
 
         Row(
@@ -327,19 +363,23 @@ private fun LiquidBottomNavigationBar(
                         .padding(vertical = 8.dp),
                     contentAlignment = Alignment.Center,
                 ) {
-                    val contentColor = MaterialTheme.colorScheme.onSurfaceVariant
+                    val capsuleProximity =
+                        (1f - abs(animatedIndex - index)).coerceIn(0f, 1f)
+                    val iconProgress = maxOf(
+                        dragProgress * capsuleProximity,
+                        if (pressedItems[index]) 1f else 0f,
+                    )
+                    val contentColor = lerp(
+                        MaterialTheme.colorScheme.onSurfaceVariant,
+                        MaterialTheme.colorScheme.onSurface,
+                        capsuleProximity,
+                    )
                     Icon(
                         imageVector = destination.icon,
                         contentDescription = label,
                         tint = contentColor,
                         modifier = Modifier.graphicsLayer {
-                            val capsuleProximity =
-                                (1f - abs(animatedIndex - index)).coerceIn(0f, 1f)
-                            val iconProgress = maxOf(
-                                dragProgress * capsuleProximity,
-                                if (pressedItems[index]) 1f else 0f,
-                            )
-                            val iconScale = 1f + 0.3f * iconProgress
+                            val iconScale = 1f + 0.25f * iconProgress
                             scaleX = iconScale
                             scaleY = iconScale
                         },
