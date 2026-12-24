@@ -2,16 +2,13 @@
 
 <img width="100" src="app/src/main/ic_launcher-playstore.png" alt="Geto" align="center">
 
-# Geto
+# Ryo
 
 Apply device settings to your apps
 
-![GitHub Release](https://img.shields.io/github/v/release/JackEblan/Geto?style=for-the-badge)
-![GitHub License](https://img.shields.io/github/license/JackEblan/Geto?style=for-the-badge)
-![F-Droid Version](https://img.shields.io/f-droid/v/com.android.geto?style=for-the-badge)
-![GitHub Downloads (all assets, all releases)](https://img.shields.io/github/downloads/JackEblan/Geto/total?style=for-the-badge)
-
-[<img src="https://fdroid.gitlab.io/artwork/badge/get-it-on.png" alt="Get it on F-Droid" height="80">](https://f-droid.org/en/packages/com.android.geto/)
+![GitHub Release](https://img.shields.io/github/v/release/nullxception/ryo?style=for-the-badge)
+![GitHub License](https://img.shields.io/github/license/nullxception/ryo?style=for-the-badge)
+![GitHub Downloads (all assets, all releases)](https://img.shields.io/github/downloads/nullxception/ryo/total?style=for-the-badge)
 
 </div>
 
@@ -44,5 +41,5 @@ with `android.permission.WRITE_SECURE_SETTINGS` in order for it to modify your S
 
 # License
 
-**Geto** is licensed under the GNU General Public License v3.0. See the [license](LICENSE) for more
+**Ryo**, a fork of [Geto](https://github.com/T31n/Geto), is licensed under the GNU General Public License v3.0. See the [license](LICENSE) for more
 information.

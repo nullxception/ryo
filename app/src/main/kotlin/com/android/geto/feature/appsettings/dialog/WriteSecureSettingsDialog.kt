@@ -1,6 +1,7 @@
 /*
  *
  *   Copyright 2023 Einstein Blanco
+ *   Copyright 2026 Chaldealabs
  *
  *   Licensed under the GNU General Public License v3.0 (the "License");
  *   you may not use this file except in compliance with the License.
@@ -63,7 +64,7 @@ internal fun WriteSecureSettingsDialog(
                 SelectionContainer {
                     Text(
                         modifier = Modifier.padding(15.dp),
-                        text = "pm grant com.android.geto android.permission.WRITE_SECURE_SETTINGS",
+                        text = "pm grant id.chaldea.ryo android.permission.WRITE_SECURE_SETTINGS",
                         style = MaterialTheme.typography.bodyMedium.copy(
                             fontStyle = FontStyle.Italic,
                         ),

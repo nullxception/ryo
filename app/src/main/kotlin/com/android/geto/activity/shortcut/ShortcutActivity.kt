@@ -1,6 +1,7 @@
 /*
  *
  *   Copyright 2023 Einstein Blanco
+ *   Copyright 2026 Chaldealabs
  *
  *   Licensed under the GNU General Public License v3.0 (the "License");
  *   you may not use this file except in compliance with the License.
@@ -75,7 +76,7 @@ class ShortcutActivity : ComponentActivity() {
                                         notificationId = notificationId,
                                         componentName = componentName,
                                         icon = shortcutActivityUiState.applicationIcon,
-                                        contentTitle = getString(com.android.geto.R.string.geto_settings),
+                                        contentTitle = getString(com.android.geto.R.string.ryo_settings),
                                         contentText = getString(com.android.geto.R.string.apply_success),
                                     ),
                                 )
@@ -92,7 +93,7 @@ class ShortcutActivity : ComponentActivity() {
                                         notificationId = notificationId,
                                         componentName = componentName,
                                         icon = shortcutActivityUiState.applicationIcon,
-                                        contentTitle = getString(com.android.geto.R.string.geto_settings),
+                                        contentTitle = getString(com.android.geto.R.string.ryo_settings),
                                         contentText = getString(com.android.geto.R.string.apply_failure),
                                     ),
                                 )
@@ -107,7 +108,7 @@ class ShortcutActivity : ComponentActivity() {
                                         notificationId = notificationId,
                                         componentName = componentName,
                                         icon = shortcutActivityUiState.applicationIcon,
-                                        contentTitle = getString(com.android.geto.R.string.geto_settings),
+                                        contentTitle = getString(com.android.geto.R.string.ryo_settings),
                                         contentText = getString(com.android.geto.R.string.no_permission),
                                     ),
                                 )
@@ -122,7 +123,7 @@ class ShortcutActivity : ComponentActivity() {
                                         notificationId = notificationId,
                                         componentName = componentName,
                                         icon = shortcutActivityUiState.applicationIcon,
-                                        contentTitle = getString(com.android.geto.R.string.geto_settings),
+                                        contentTitle = getString(com.android.geto.R.string.ryo_settings),
                                         contentText = getString(com.android.geto.R.string.settings_has_invalid_values),
                                     ),
                                 )
@@ -137,7 +138,7 @@ class ShortcutActivity : ComponentActivity() {
                                         notificationId = notificationId,
                                         componentName = componentName,
                                         icon = shortcutActivityUiState.applicationIcon,
-                                        contentTitle = getString(com.android.geto.R.string.geto_settings),
+                                        contentTitle = getString(com.android.geto.R.string.ryo_settings),
                                         contentText = getString(com.android.geto.R.string.empty_app_settings_list),
                                     ),
                                 )
@@ -152,7 +153,7 @@ class ShortcutActivity : ComponentActivity() {
                                         notificationId = notificationId,
                                         componentName = componentName,
                                         icon = shortcutActivityUiState.applicationIcon,
-                                        contentTitle = getString(com.android.geto.R.string.geto_settings),
+                                        contentTitle = getString(com.android.geto.R.string.ryo_settings),
                                         contentText = getString(com.android.geto.R.string.app_settings_disabled),
                                     ),
                                 )

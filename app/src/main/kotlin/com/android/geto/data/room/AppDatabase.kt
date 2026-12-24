@@ -1,6 +1,7 @@
 /*
  *
  *   Copyright 2023 Einstein Blanco
+ *   Copyright 2026 Chaldealabs
  *
  *   Licensed under the GNU General Public License v3.0 (the "License");
  *   you may not use this file except in compliance with the License.
@@ -65,6 +66,6 @@ internal abstract class AppDatabase : RoomDatabase() {
     abstract fun appSettingsDao(): AppSettingsDao
 
     companion object {
-        const val DATABASE_NAME = "Geto.db"
+        const val DATABASE_NAME = "Ryo.db"
     }
 }

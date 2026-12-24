@@ -12,9 +12,9 @@ body:
         before. Check the existing issues and confirm that this is not a duplicate.**
         
         **By submitting this issue, you agree to follow the project's
-        [code of conduct](https://github.com/JackEblan/Geto/blob/master/CODE_OF_CONDUCT.md).**
+        [code of conduct](https://github.com/nullxception/ryo/blob/master/CODE_OF_CONDUCT.md).**
         
-        **Please check and verify that you are using the latest version of Geto before
+        **Please check and verify that you are using the latest version of Ryo before
         submitting this bug report.**
         
         **Please ensure that you provide complete and accurate information to expedite the
@@ -33,7 +33,7 @@ body:
           required: true
         - label: I agree to follow the project's code of conduct.
           required: true
-        - label: I have checked and verified that I am using the latest version of Geto from GitHub or F-Droid.
+        - label: I have checked and verified that I am using the latest version of Ryo from GitHub or F-Droid.
           required: true
   - type: checkboxes
     id: additional-terms
@@ -64,7 +64,7 @@ body:
     id: version
     attributes:
       label: Version name
-      description: Specify the version name of Geto you are using.
+      description: Specify the version name of Ryo you are using.
       placeholder: Latest version recommended.
     validations:
       required: true
@@ -72,7 +72,7 @@ body:
     id: download-source
     attributes:
       label: Download source
-      description: Did you download Geto from GitHub or F-Droid?
+      description: Did you download Ryo from GitHub or F-Droid?
       options:
         - GitHub
         - F-Droid
