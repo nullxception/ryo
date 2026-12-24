@@ -42,6 +42,8 @@
   <string name="secure">Secure</string>
   <string name="global">Global</string>
   <string name="search">Search</string>
+  <string name="clear_search">Clear search</string>
+  <string name="close_search">Close search</string>
   <string name="sort">Sort</string>
   <string name="sort_order">Sort Order</string>
   <string name="name">Name</string>
@@ -91,7 +93,7 @@
     the Write Secure Settings permission</string>
   <string name="okay">Okay</string>
   <string name="permission_required">Permission Required</string>
-  <string name="write_secure_settings_warning">WRITE_SECURE_SETTINGS permission is missing. Please grant it via ADB to modify settings.</string>
+  <string name="write_secure_settings_warning">WRITE_SECURE_SETTINGS permission is missing.</string>
   <string name="grant_permission">Grant</string>
   <string name="grant_via_shizuku">Grant via Shizuku</string>
   <string name="shizuku_not_running">Shizuku service is not running</string>

@@ -22,8 +22,14 @@ import androidx.annotation.VisibleForTesting
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.grid.GridItemSpan
@@ -31,14 +37,28 @@ import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.text.input.rememberTextFieldState
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
+import androidx.compose.animation.togetherWith
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.automirrored.filled.Backspace
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SearchBar
+import androidx.compose.material3.LargeTopAppBar
+import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.material3.TopAppBarDefaults.enterAlwaysScrollBehavior
 import androidx.compose.material3.SearchBarDefaults
+import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberSearchBarState
 import androidx.compose.runtime.Composable
@@ -46,18 +66,22 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil.compose.AsyncImage
 import com.android.geto.R
+import com.android.geto.designsystem.component.WriteSecureSettingsWarning
 import com.android.geto.designsystem.icon.GetoIcons
 import com.android.geto.domain.model.LauncherAppsActivityInfo
 import com.android.geto.domain.model.LauncherAppsActivityInfoData
@@ -70,8 +94,16 @@ import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.onEach
-import kotlinx.coroutines.launch
 import kotlin.time.Duration.Companion.milliseconds
+import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.input.nestedscroll.nestedScroll
+import dev.chrisbanes.haze.HazeInput
+import dev.chrisbanes.haze.hazeSource
+import dev.chrisbanes.haze.rememberHazeState
+import dev.chrisbanes.haze.blur.HazeBlurStyle
+import dev.chrisbanes.haze.blur.HazeColorEffect
+import dev.chrisbanes.haze.blur.hazeBlur
 
 @Composable
 internal fun AppsRoute(
@@ -145,13 +177,46 @@ private fun Success(
     onUpdateSortOrderLauncherAppsActivityInfo: (SortOrderLauncherAppsActivityInfo) -> Unit,
     onUpdateShowSystem: (Boolean) -> Unit,
 ) {
-    val searchBarState = rememberSearchBarState()
-
+    val topAppBarScrollBehavior = enterAlwaysScrollBehavior()
+    val hazeState = rememberHazeState()
+    var searching by remember { mutableStateOf(false) }
+    val surfaceColor = MaterialTheme.colorScheme.surface
+    val surfaceContainerColor = MaterialTheme.colorScheme.surfaceContainer
+    val hazeStyle = remember(surfaceColor, surfaceContainerColor, searching) {
+        HazeBlurStyle {
+            val containerColor = lerp(
+                surfaceColor,
+                surfaceContainerColor,
+                if (searching) 1f else topAppBarScrollBehavior.state.collapsedFraction,
+            )
+            blurRadius(24.dp)
+            backgroundColor(containerColor)
+            colorEffects(
+                listOf(HazeColorEffect.tint(containerColor.copy(alpha = if (containerColor.luminance() >= 0.5f) 0.6f else 0.65f))),
+            )
+        }
+    }
+    val hazeBlurModifier = Modifier.hazeBlur(input = HazeInput.Backdrop(hazeState), style = hazeStyle)
     val textFieldState = rememberTextFieldState()
-
-    val scope = rememberCoroutineScope()
-
+    val searchBarState = rememberSearchBarState()
+    val focusRequester = remember { FocusRequester() }
+    val keyboardController = LocalSoftwareKeyboardController.current
+    val topContentPadding = WindowInsets.statusBars.asPaddingValues().calculateTopPadding() +
+        if (searching) {
+            TopAppBarDefaults.TopAppBarExpandedHeight
+        } else {
+            TopAppBarDefaults.LargeAppBarExpandedHeight
+        }
     var showSortLauncherAppsActivityInfoDialog by remember { mutableStateOf(false) }
+
+    LaunchedEffect(searching) {
+        if (searching) {
+            kotlinx.coroutines.delay(240)
+            focusRequester.requestFocus()
+        } else {
+            keyboardController?.hide()
+        }
+    }
 
     LaunchedEffect(key1 = textFieldState) {
         snapshotFlow { textFieldState.text }.debounce(500.milliseconds)
@@ -161,50 +226,89 @@ private fun Success(
             }.collect()
     }
 
-    Column(modifier = modifier.fillMaxWidth()) {
-        SearchBar(
-            modifier = modifier
-                .fillMaxWidth()
-                .padding(5.dp),
-            state = searchBarState,
-            inputField = {
-                SearchBarDefaults.InputField(
-                    textFieldState = textFieldState,
-                    searchBarState = searchBarState,
-                    leadingIcon = {
-                        Icon(
-                            imageVector = GetoIcons.Search,
-                            contentDescription = null,
-                        )
-                    },
-                    trailingIcon = {
-                        IconButton(
-                            onClick = {
-                                showSortLauncherAppsActivityInfoDialog = true
-                            },
-                        ) {
-                            Icon(
-                                imageVector = GetoIcons.Sort,
-                                contentDescription = null,
+    Scaffold(
+        modifier = modifier.nestedScroll(topAppBarScrollBehavior.nestedScrollConnection),
+        contentWindowInsets = WindowInsets(0, 0, 0, 0),
+        topBar = {
+            AnimatedContent(
+                targetState = searching,
+                label = "appsSearchAppBar",
+                transitionSpec = {
+                    (fadeIn(tween(180)) + expandVertically(tween(220))) togetherWith
+                        (fadeOut(tween(120)) + shrinkVertically(tween(220)))
+                },
+            ) { isSearching ->
+                if (isSearching) {
+                    TopAppBar(
+                        modifier = hazeBlurModifier,
+                        colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent, scrolledContainerColor = Color.Transparent),
+                        title = {
+                            SearchBarDefaults.InputField(
+                                modifier = Modifier.focusRequester(focusRequester).height(56.dp),
+                                textFieldState = textFieldState,
+                                searchBarState = searchBarState,
+                                textStyle = MaterialTheme.typography.bodyMedium,
+                                colors = SearchBarDefaults.inputFieldColors(
+                                    focusedContainerColor = Color.Transparent,
+                                    unfocusedContainerColor = Color.Transparent,
+                                    focusedPlaceholderColor = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
+                                    unfocusedPlaceholderColor = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
+                                ),
+                                leadingIcon = { Icon(GetoIcons.Search, contentDescription = null) },
+                                trailingIcon = {
+                                    if (textFieldState.text.isNotEmpty()) {
+                                        IconButton(onClick = { textFieldState.edit { replace(0, length, "") } }) {
+                                            Icon(Icons.AutoMirrored.Filled.Backspace, contentDescription = stringResource(R.string.clear_search))
+                                        }
+                                    }
+                                },
+                                onSearch = {},
+                                placeholder = { Text(stringResource(R.string.search)) },
                             )
-                        }
-                    },
-                    onSearch = {
-                        scope.launch {
-                            searchBarState.animateToCollapsed()
-                        }
-                    },
-                    placeholder = {
-                        Text(text = stringResource(R.string.search))
-                    },
-                )
-            },
-        )
-
+                        },
+                        actions = {
+                            IconButton(onClick = {
+                                searching = false
+                                textFieldState.edit { replace(0, length, "") }
+                            }) { Icon(Icons.Default.Close, contentDescription = stringResource(R.string.close_search)) }
+                            IconButton(onClick = { showSortLauncherAppsActivityInfoDialog = true }) {
+                                Icon(GetoIcons.Sort, contentDescription = stringResource(R.string.sort))
+                            }
+                        },
+                    )
+                } else {
+                    LargeTopAppBar(
+                        modifier = hazeBlurModifier,
+                        title = { Text(stringResource(R.string.apps)) },
+                        actions = {
+                            IconButton(onClick = { searching = true }) {
+                                Icon(GetoIcons.Search, contentDescription = stringResource(R.string.search))
+                            }
+                            IconButton(onClick = { showSortLauncherAppsActivityInfoDialog = true }) {
+                                Icon(GetoIcons.Sort, contentDescription = stringResource(R.string.sort))
+                            }
+                        },
+                        colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent, scrolledContainerColor = Color.Transparent),
+                        scrollBehavior = topAppBarScrollBehavior,
+                    )
+                }
+            }
+        },
+    ) { _ ->
+      Box(modifier = Modifier.fillMaxSize().hazeSource(hazeState)) {
+       Column(modifier = Modifier.fillMaxWidth()) {
         LazyVerticalGrid(
             columns = GridCells.Adaptive(300.dp),
             modifier = Modifier.fillMaxSize(),
+            contentPadding = PaddingValues(
+                top = topContentPadding,
+                bottom = 80.dp + WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding(),
+            ),
         ) {
+            item(span = { GridItemSpan(maxLineSpan) }) {
+                WriteSecureSettingsWarning()
+            }
+
             val configuredApps = launcherAppsActivityInfoData.launcherAppsActivityInfos.filter {
                 it.componentName in launcherAppsActivityInfoData.configuredComponentNames
             }
@@ -237,6 +341,8 @@ private fun Success(
                 }
             }
         }
+       }
+      }
     }
 
     if (showSortLauncherAppsActivityInfoDialog) {
@@ -282,11 +388,6 @@ private fun AppItem(
                     launcherAppsActivityInfo.activityLabel,
                 )
             },
-        headlineContent = {
-            Text(
-                text = launcherAppsActivityInfo.activityLabel,
-            )
-        },
         supportingContent = {
             Text(
                 text = launcherAppsActivityInfo.packageName,
@@ -301,5 +402,7 @@ private fun AppItem(
                 contentDescription = null,
             )
         },
-    )
+    ) {
+        Text(text = launcherAppsActivityInfo.activityLabel)
+    }
 }

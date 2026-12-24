@@ -18,43 +18,60 @@
  */
 package com.android.geto.feature.home
 
-import android.Manifest
-import android.content.pm.PackageManager
-import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.Orientation
+import androidx.compose.foundation.gestures.draggable
+import androidx.compose.foundation.gestures.rememberDraggableState
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.consumeWindowInsets
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.shape.RoundedCornerShape
+import com.kyant.backdrop.Backdrop
+import com.kyant.backdrop.backdrops.layerBackdrop
+import com.kyant.backdrop.backdrops.rememberLayerBackdrop
+import com.kyant.backdrop.drawBackdrop
+import com.kyant.backdrop.effects.blur
+import com.kyant.backdrop.effects.lens
+import com.kyant.backdrop.effects.vibrancy
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.LargeTopAppBar
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBarDefaults.enterAlwaysScrollBehavior
-import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteScaffold
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.input.nestedscroll.nestedScroll
-import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
-import androidx.core.content.ContextCompat
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.LifecycleEventObserver
-import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.navigation.NavDestination
 import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.NavDestination.Companion.hierarchy
@@ -63,13 +80,13 @@ import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
-import com.android.geto.designsystem.component.WriteSecureSettingsDialog
 import com.android.geto.feature.home.navigation.HomeDestination
-import com.android.geto.R as DesignSystemR
 import com.android.geto.navigation.enterSlideTransition
 import com.android.geto.navigation.exitSlideTransition
 import com.android.geto.navigation.isForwardTransition
 import kotlin.reflect.KClass
+import kotlin.math.abs
+import kotlin.math.roundToInt
 
 @Composable
 internal fun HomeRoute(
@@ -101,69 +118,22 @@ internal fun HomeScreen(
     builder: NavGraphBuilder.() -> Unit,
 ) {
     val navController = rememberNavController()
-    val context = LocalContext.current
-    val lifecycleOwner = LocalLifecycleOwner.current
-    var showWriteSecureSettingsDialog by remember { mutableStateOf(false) }
-    var hasPermission by remember {
-        mutableStateOf(
-            ContextCompat.checkSelfPermission(context, Manifest.permission.WRITE_SECURE_SETTINGS) == PackageManager.PERMISSION_GRANTED,
-        )
-    }
-
-    DisposableEffect(lifecycleOwner, context) {
-        val observer = LifecycleEventObserver { _, event ->
-            if (event == Lifecycle.Event.ON_RESUME) {
-                hasPermission = ContextCompat.checkSelfPermission(
-                    context,
-                    Manifest.permission.WRITE_SECURE_SETTINGS,
-                ) == PackageManager.PERMISSION_GRANTED
-            }
-        }
-        lifecycleOwner.lifecycle.addObserver(observer)
-        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
-    }
-
-    val topAppBarScrollBehavior = enterAlwaysScrollBehavior()
     val currentDestination = navController.currentBackStackEntryAsState().value?.destination
-    val topBarTitleStringResource = topLevelDestinations.find { destination ->
-        currentDestination.isTopLevelDestinationInHierarchy(destination.route)
-    }?.label ?: topLevelDestinations.first().label
 
-    NavigationSuiteScaffold(
-        navigationSuiteItems = {
-            topLevelDestinations.forEach { destination ->
-                item(
-                    icon = {
-                        Icon(
-                            imageVector = destination.icon,
-                            contentDescription = stringResource(id = destination.contentDescription),
-                        )
-                    },
-                    label = { Text(stringResource(id = destination.label)) },
-                    selected = currentDestination.isTopLevelDestinationInHierarchy(destination.route),
-                    onClick = { onClickHomeDestination(navController, destination) },
-                )
-            }
-        },
-    ) {
+    val backdrop = rememberLayerBackdrop()
+
+    Box(modifier = modifier.fillMaxSize()) {
         Scaffold(
-            topBar = {
-                LargeTopAppBar(
-                    title = { Text(text = stringResource(id = topBarTitleStringResource)) },
-                    scrollBehavior = topAppBarScrollBehavior,
-                )
-            },
+            modifier = Modifier.fillMaxSize(),
+            contentWindowInsets = androidx.compose.foundation.layout.WindowInsets(0, 0, 0, 0),
             snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
         ) { paddingValues ->
             Column(
-                modifier = modifier
-                    .nestedScroll(topAppBarScrollBehavior.nestedScrollConnection)
+                modifier = Modifier
+                    .layerBackdrop(backdrop)
                     .padding(paddingValues)
                     .consumeWindowInsets(paddingValues),
             ) {
-                if (!hasPermission) {
-                    PermissionWarningCard(onClickGrant = { showWriteSecureSettingsDialog = true })
-                }
                 NavHost(
                     modifier = Modifier.weight(1f),
                     navController = navController,
@@ -195,60 +165,192 @@ internal fun HomeScreen(
                     builder = builder,
                 )
             }
-            if (showWriteSecureSettingsDialog) {
-                WriteSecureSettingsDialog(
-                    onDismissRequest = {
-                        showWriteSecureSettingsDialog = false
-                        hasPermission = ContextCompat.checkSelfPermission(
-                            context,
-                            Manifest.permission.WRITE_SECURE_SETTINGS,
-                        ) == PackageManager.PERMISSION_GRANTED
+        }
+
+        LiquidBottomNavigationBar(
+            modifier = Modifier.align(Alignment.BottomCenter),
+            destinations = topLevelDestinations,
+            selectedIndex = topLevelDestinations.indexOfFirst { destination ->
+                currentDestination.isTopLevelDestinationInHierarchy(destination.route)
+            }.coerceAtLeast(0),
+            backdrop = backdrop,
+            onSelect = { destination -> onClickHomeDestination(navController, destination) },
+        )
+    }
+}
+
+@Composable
+private fun LiquidBottomNavigationBar(
+    modifier: Modifier = Modifier,
+    destinations: List<HomeDestination>,
+    selectedIndex: Int,
+    backdrop: Backdrop,
+    onSelect: (HomeDestination) -> Unit,
+) {
+    if (destinations.isEmpty()) return
+
+    var isDragging by remember { mutableStateOf(false) }
+    var isSettling by remember { mutableStateOf(false) }
+    var dragPosition by remember { mutableFloatStateOf(selectedIndex.toFloat()) }
+    var settledIndex by remember { mutableIntStateOf(selectedIndex) }
+    val interactionSources = remember(destinations.size) {
+        List(destinations.size) { MutableInteractionSource() }
+    }
+    val pressedItems = interactionSources.map { it.collectIsPressedAsState().value }
+    val isPressed = pressedItems.any { it }
+
+    LaunchedEffect(selectedIndex) {
+        dragPosition = selectedIndex.toFloat()
+        if (isSettling && selectedIndex == settledIndex) {
+            isSettling = false
+        }
+    }
+
+    val animatedIndex by animateFloatAsState(
+        targetValue = when {
+            isDragging -> dragPosition
+            isSettling -> settledIndex.toFloat()
+            else -> selectedIndex.toFloat()
+        },
+        animationSpec = spring(stiffness = 360f, dampingRatio = 0.68f),
+        label = "bottom navigation selection",
+    )
+    val dragProgress by animateFloatAsState(
+        targetValue = if (isDragging || isPressed) 1f else 0f,
+        animationSpec = spring(stiffness = 420f, dampingRatio = 0.7f),
+        label = "bottom navigation drag progress",
+    )
+    val indicatorScaleX by animateFloatAsState(
+        targetValue = 1f + 0.3f * dragProgress,
+        animationSpec = spring(stiffness = 420f, dampingRatio = 0.62f),
+        label = "bottom navigation drag stretch",
+    )
+    val indicatorScaleY by animateFloatAsState(
+        targetValue = 1f + 0.2f * dragProgress,
+        animationSpec = spring(stiffness = 420f, dampingRatio = 0.62f),
+        label = "bottom navigation drag squash",
+    )
+    val shape = RoundedCornerShape(50)
+    val surfaceColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.55f)
+    val selectedSurfaceColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.12f)
+
+    BoxWithConstraints(
+        modifier = modifier
+            .widthIn(max = 260.dp)
+            .fillMaxWidth()
+            .navigationBarsPadding()
+            .padding(horizontal = 16.dp, vertical = 8.dp)
+            .height(60.dp),
+    ) {
+        val itemWidth = maxWidth / destinations.size
+        val density = LocalDensity.current
+        val itemWidthPx = with(density) { itemWidth.toPx() }
+        val dragState = rememberDraggableState { dragAmount ->
+            if (itemWidthPx > 0f) {
+                dragPosition = (dragPosition + dragAmount / itemWidthPx)
+                    .coerceIn(0f, (destinations.size - 1).toFloat())
+            }
+        }
+
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .drawBackdrop(
+                    backdrop = backdrop,
+                    shape = { shape },
+                    effects = {
+                        vibrancy()
+                        blur(3.dp.toPx())
+                        lens(28.dp.toPx(), 46.dp.toPx(), chromaticAberration = true)
                     },
-                )
+                    onDrawSurface = { drawRect(surfaceColor) },
+                ),
+        )
+
+        Box(
+            modifier = Modifier
+                .offset(x = itemWidth * animatedIndex)
+                .width(itemWidth)
+                .fillMaxHeight()
+                .padding(4.dp)
+                .graphicsLayer {
+                    scaleX = indicatorScaleX
+                    scaleY = indicatorScaleY
+                }
+                .drawBackdrop(
+                    backdrop = backdrop,
+                    shape = { shape },
+                    effects = {
+                        vibrancy()
+                        blur(2.dp.toPx())
+                        lens(20.dp.toPx(), 34.dp.toPx(), chromaticAberration = true)
+                    },
+                    onDrawSurface = { drawRect(selectedSurfaceColor) },
+                ),
+        )
+
+        Row(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(4.dp)
+                .draggable(
+                    state = dragState,
+                    orientation = Orientation.Horizontal,
+                    onDragStarted = {
+                        dragPosition = animatedIndex
+                        isSettling = false
+                        isDragging = true
+                    },
+                    onDragStopped = {
+                        val targetIndex = dragPosition.roundToInt()
+                            .coerceIn(0, destinations.lastIndex)
+                        settledIndex = targetIndex
+                        isDragging = false
+                        isSettling = targetIndex != selectedIndex
+                        onSelect(destinations[targetIndex])
+                    },
+                ),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            destinations.forEachIndexed { index, destination ->
+                val selected = index == selectedIndex
+                val label = stringResource(id = destination.label)
+                Box(
+                    modifier = Modifier
+                        .weight(1f)
+                        .fillMaxHeight()
+                        .clickable(
+                            interactionSource = interactionSources[index],
+                            indication = null,
+                            role = Role.Tab,
+                        ) { onSelect(destination) }
+                        .semantics { this.selected = selected }
+                        .padding(vertical = 8.dp),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    val contentColor = MaterialTheme.colorScheme.onSurfaceVariant
+                    Icon(
+                        imageVector = destination.icon,
+                        contentDescription = label,
+                        tint = contentColor,
+                        modifier = Modifier.graphicsLayer {
+                            val capsuleProximity =
+                                (1f - abs(animatedIndex - index)).coerceIn(0f, 1f)
+                            val iconProgress = maxOf(
+                                dragProgress * capsuleProximity,
+                                if (pressedItems[index]) 1f else 0f,
+                            )
+                            val iconScale = 1f + 0.3f * iconProgress
+                            scaleX = iconScale
+                            scaleY = iconScale
+                        },
+                    )
+                }
             }
         }
     }
 }
 
-@Composable
-private fun PermissionWarningCard(
-    onClickGrant: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    Card(
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer),
-        modifier = modifier
-            .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 8.dp),
-    ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(16.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween,
-        ) {
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    text = stringResource(id = DesignSystemR.string.permission_required),
-                    style = MaterialTheme.typography.titleMedium,
-                    color = MaterialTheme.colorScheme.onErrorContainer,
-                )
-                Text(
-                    text = stringResource(id = DesignSystemR.string.write_secure_settings_warning),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onErrorContainer,
-                )
-            }
-            TextButton(onClick = onClickGrant) {
-                Text(
-                    text = stringResource(id = DesignSystemR.string.grant_permission),
-                    color = MaterialTheme.colorScheme.onErrorContainer,
-                )
-            }
-        }
-    }
-}
 
 private fun NavDestination?.isTopLevelDestinationInHierarchy(route: KClass<*>) = this?.hierarchy?.any {
     it.hasRoute(route)
