@@ -32,6 +32,7 @@
   <string name="start_service">Start service</string>
   <string name="stop_service">Stop service</string>
   <string name="settings_observer_service">Settings Observer Service</string>
+  <string name="debugging">Debugging</string>
   <string name="please_grant_notifications_permission">Please grant notifications permission so you
     can access the revert notification</string>
   <string name="allow">Allow</string>

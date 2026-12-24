@@ -50,7 +50,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -171,6 +173,16 @@ private fun Success(
 
         Spacer(modifier = Modifier.height(8.dp))
 
+        Text(
+            text = stringResource(R.string.debugging),
+            modifier = Modifier.padding(start = 16.dp, top = 12.dp, bottom = 4.dp),
+            color = MaterialTheme.colorScheme.primary,
+            style = MaterialTheme.typography.labelLarge.copy(
+                fontWeight = FontWeight.SemiBold,
+                letterSpacing = 1.sp,
+            ),
+        )
+
         SettingsColumn(
             title = stringResource(R.string.settings_observer_service),
             subtitle = if (isServiceRunning) {
@@ -219,7 +231,7 @@ private fun DynamicThemeSetting(
                     onUpdateDynamicTheme(!dynamicTheme)
                 }
                 .fillMaxWidth()
-                .padding(10.dp),
+                .padding(horizontal = 16.dp, vertical = 10.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Column(modifier = Modifier.weight(1f)) {
@@ -255,7 +267,7 @@ private fun SettingsColumn(
         modifier = modifier
             .fillMaxWidth()
             .clickable(onClick = onClick)
-            .padding(10.dp),
+            .padding(horizontal = 16.dp, vertical = 10.dp),
     ) {
         Text(
             text = title,
