@@ -1,31 +1,31 @@
 [versions]
 accompanist = "0.37.3"
-androidDesugarJdkLibs = "2.1.2"
-androidGradlePlugin = "9.5.3"
-androidxActivity = "1.13.0"
-androidxComposeBom = "2026.03.01"
-androidxCoreKtx = "1.18.0"
-androidxCoreSplashscreen = "1.0.1"
-androidxDataStore = "1.2.1"
-androidxHilt = "1.3.0"
-androidxLifeCycle = "2.10.0"
-androidxLifecycleViewModelCompose = "2.10.0"
+androidDesugarJdkLibs = "2.1.5"
+androidGradlePlugin = "9.6.0-rc01"
+androidxActivity = "1.13.1"
+androidxComposeBom = "2026.12.00"
+androidxCoreKtx = "1.20.0"
+androidxCoreSplashscreen = "1.2.0"
+androidxDataStore = "1.3.0"
+androidxHilt = "1.4.0"
+androidxLifeCycle = "2.11.1"
+androidxLifecycleViewModelCompose = "2.11.1"
 androidxNavigationCompose = "2.10.2"
 androidxTest = "1.7.0"
 androidxTestExt = "1.3.0"
-coil = "2.6.0"
-gson = "2.11.0"
-hilt = "2.59.2"
+coil = "2.7.0"
+gson = "2.15.0"
+hilt = "2.61"
 javaxInject = "1"
-junit-jupiter = "5.14.1"
-kotlin = "2.3.20"
-kotlinMetadataJvm = "2.3.0"
-kotlinxCoroutines = "1.8.1"
-kotlinxSerializationJson = "1.8.0"
-ksp = "2.3.4"
-protobuf = "4.34.1"
+junit-jupiter = "6.1.3"
+kotlin = "2.5.0"
+kotlinMetadataJvm = "2.3.21"
+kotlinxCoroutines = "1.11.0"
+kotlinxSerializationJson = "1.13.0"
+ksp = "2.3.16"
+protobuf = "4.37.1"
 protobufPlugin = "0.10.1"
-room = "2.8.4"
+room = "2.8.5"
 shizuku = "13.1.5"
 
 [libraries]
@@ -57,20 +57,14 @@ androidx-test-runner = { group = "androidx.test", name = "runner", version.ref =
 androidx-test-rules = { group = "androidx.test", name = "rules", version.ref = "androidxTest" }
 androidx-test-ext-junit-ktx = { group = "androidx.test.ext", name = "junit-ktx", version.ref = "androidxTestExt" }
 coil-kt-compose = { group = "io.coil-kt", name = "coil-compose", version.ref = "coil" }
-dagger-compiler = { group = "com.google.dagger", name = "dagger-compiler", version.ref = "hilt" }
 gson = { group = "com.google.code.gson", name = "gson", version.ref = "gson" }
 hilt-android = { group = "com.google.dagger", name = "hilt-android", version.ref = "hilt" }
-hilt-android-gradle-plugin = { group = "com.google.dagger", name = "hilt-android-gradle-plugin", version.ref = "hilt" }
-hilt-android-testing = { group = "com.google.dagger", name = "hilt-android-testing", version.ref = "hilt" }
 hilt-compiler = { group = "com.google.dagger", name = "hilt-compiler", version.ref = "hilt" }
 javax-inject = { group = "javax.inject", name = "javax.inject", version.ref = "javaxInject" }
-junit-jupiter = { module = "org.junit.jupiter:junit-jupiter", version.ref = "junit-jupiter" }
-junit-platform-launcher = { module = "org.junit.platform:junit-platform-launcher" }
 kotlinx-coroutines-core = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-core", version.ref = "kotlinxCoroutines" }
 kotlinx-coroutines-test = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-test", version.ref = "kotlinxCoroutines" }
 kotlin-metadata-jvm = { group = "org.jetbrains.kotlin", name = "kotlin-metadata-jvm", version.ref = "kotlinMetadataJvm" }
 kotlinx-serialization-json = { group = "org.jetbrains.kotlinx", name = "kotlinx-serialization-json", version.ref = "kotlinxSerializationJson" }
-kotlin-stdlib = { group = "org.jetbrains.kotlin", name = "kotlin-stdlib-jdk8", version.ref = "kotlin" }
 protobuf-kotlin-lite = { group = "com.google.protobuf", name = "protobuf-kotlin-lite", version.ref = "protobuf" }
 protobuf-protoc = { group = "com.google.protobuf", name = "protoc", version.ref = "protobuf" }
 room-compiler = { group = "androidx.room", name = "room-compiler", version.ref = "room" }
