@@ -26,9 +26,9 @@ import com.android.geto.platform.notificationmanager.AndroidNotificationManagerW
 import com.android.geto.platform.notificationmanager.AndroidNotificationManagerWrapper.Companion.NOTIFICATION_EXTRA_COMPONENT_NAME
 import com.android.geto.platform.notificationmanager.AndroidNotificationManagerWrapper.Companion.NOTIFICATION_EXTRA_NOTIFICATION_ID
 import dagger.hilt.android.AndroidEntryPoint
+import javax.inject.Inject
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
-import javax.inject.Inject
 
 @AndroidEntryPoint
 class RevertSettingsBroadcastReceiver @Inject constructor() : BroadcastReceiver() {

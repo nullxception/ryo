@@ -29,9 +29,9 @@ import com.android.geto.domain.model.GetoShortcutInfoCompat
 import com.android.geto.domain.platform.ShortcutManagerCompatWrapper
 import com.android.geto.domain.platform.ShortcutManagerCompatWrapper.Companion.SHORTCUT_EXTRA_COMPONENT_NAME
 import dagger.hilt.android.qualifiers.ApplicationContext
+import javax.inject.Inject
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.withContext
-import javax.inject.Inject
 
 internal class DefaultShortcutManagerCompatWrapper @Inject constructor(
     @param:ApplicationContext private val context: Context,

@@ -21,9 +21,9 @@ import com.android.geto.domain.common.dispatcher.Dispatcher
 import com.android.geto.domain.common.dispatcher.GetoDispatchers
 import com.android.geto.domain.model.GetPinShortcutResult
 import com.android.geto.domain.platform.ShortcutManagerCompatWrapper
+import javax.inject.Inject
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.withContext
-import javax.inject.Inject
 
 class GetPinShortcutUseCase @Inject constructor(
     private val shortcutManagerCompatWrapper: ShortcutManagerCompatWrapper,

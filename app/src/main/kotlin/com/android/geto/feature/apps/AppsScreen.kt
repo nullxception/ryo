@@ -19,6 +19,13 @@
 package com.android.geto.feature.apps
 
 import androidx.annotation.VisibleForTesting
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -30,37 +37,30 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBars
-import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.lazy.grid.GridItemSpan
+import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.text.input.rememberTextFieldState
-import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.core.tween
-import androidx.compose.animation.expandVertically
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.shrinkVertically
-import androidx.compose.animation.togetherWith
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.Backspace
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.automirrored.filled.Backspace
+import androidx.compose.material3.LargeTopAppBar
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.LargeTopAppBar
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SearchBarDefaults
+import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.TopAppBarDefaults.enterAlwaysScrollBehavior
-import androidx.compose.material3.SearchBarDefaults
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
 import androidx.compose.material3.rememberSearchBarState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -70,13 +70,16 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.ExperimentalComposeUiApi
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.ExperimentalComposeUiApi
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -90,21 +93,19 @@ import com.android.geto.domain.model.SortLauncherAppsActivityInfo
 import com.android.geto.domain.model.SortOrderLauncherAppsActivityInfo
 import com.android.geto.feature.apps.dialog.SortLauncherAppsActivityInfoDialog
 import com.android.geto.ui.local.LocalLauncherApps
+import dev.chrisbanes.haze.HazeInput
+import dev.chrisbanes.haze.blur.HazeBlurStyle
+import dev.chrisbanes.haze.blur.HazeColorEffect
+import dev.chrisbanes.haze.blur.hazeBlur
+import dev.chrisbanes.haze.hazeSource
+import dev.chrisbanes.haze.rememberHazeState
+import kotlin.time.Duration.Companion.milliseconds
 import kotlinx.coroutines.FlowPreview
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.onEach
-import kotlin.time.Duration.Companion.milliseconds
-import androidx.compose.ui.graphics.lerp
-import androidx.compose.ui.graphics.luminance
-import androidx.compose.ui.input.nestedscroll.nestedScroll
-import dev.chrisbanes.haze.HazeInput
-import dev.chrisbanes.haze.hazeSource
-import dev.chrisbanes.haze.rememberHazeState
-import dev.chrisbanes.haze.blur.HazeBlurStyle
-import dev.chrisbanes.haze.blur.HazeColorEffect
-import dev.chrisbanes.haze.blur.hazeBlur
 
 @Composable
 internal fun AppsRoute(
@@ -212,7 +213,7 @@ private fun Success(
 
     LaunchedEffect(searching) {
         if (searching) {
-            kotlinx.coroutines.delay(240)
+            delay(240.milliseconds)
             focusRequester.requestFocus()
         } else {
             keyboardController?.hide()
@@ -296,59 +297,59 @@ private fun Success(
             }
         },
     ) { innerPadding ->
-      Box(
-          modifier = Modifier
-              .fillMaxSize()
-              .consumeWindowInsets(innerPadding)
-              .hazeSource(hazeState),
-      ) {
-       Column(modifier = Modifier.fillMaxWidth()) {
-        LazyVerticalGrid(
-            columns = GridCells.Adaptive(300.dp),
-            modifier = Modifier.fillMaxSize(),
-            contentPadding = PaddingValues(
-                top = topContentPadding,
-                bottom = 80.dp + WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding(),
-            ),
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .consumeWindowInsets(innerPadding)
+                .hazeSource(hazeState),
         ) {
-            item(span = { GridItemSpan(maxLineSpan) }) {
-                WriteSecureSettingsWarning()
-            }
+            Column(modifier = Modifier.fillMaxWidth()) {
+                LazyVerticalGrid(
+                    columns = GridCells.Adaptive(300.dp),
+                    modifier = Modifier.fillMaxSize(),
+                    contentPadding = PaddingValues(
+                        top = topContentPadding,
+                        bottom = 80.dp + WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding(),
+                    ),
+                ) {
+                    item(span = { GridItemSpan(maxLineSpan) }) {
+                        WriteSecureSettingsWarning()
+                    }
 
-            val configuredApps = launcherAppsActivityInfoData.launcherAppsActivityInfos.filter {
-                it.componentName in launcherAppsActivityInfoData.configuredComponentNames
-            }
-            val otherApps = launcherAppsActivityInfoData.launcherAppsActivityInfos.filterNot {
-                it.componentName in launcherAppsActivityInfoData.configuredComponentNames
-            }
-            if (configuredApps.isNotEmpty()) {
-                item(span = { GridItemSpan(maxLineSpan) }) {
-                    Text(
-                        modifier = Modifier.padding(start = 16.dp, top = 12.dp, bottom = 4.dp),
-                        text = stringResource(R.string.configured),
-                    )
-                }
-                items(items = configuredApps, key = { it.componentName }) { launcherAppsActivityInfo ->
-                    AppItem(launcherAppsActivityInfo = launcherAppsActivityInfo, onClickApp = onClickApp)
-                }
-            }
-            if (otherApps.isNotEmpty()) {
-                item(span = { GridItemSpan(maxLineSpan) }) {
-                    Text(
-                        modifier = Modifier.padding(start = 16.dp, top = 12.dp, bottom = 4.dp),
-                        text = stringResource(R.string.all_apps),
-                    )
-                }
-                items(items = otherApps, key = { it.componentName }) { launcherAppsActivityInfo ->
-                    AppItem(
-                        launcherAppsActivityInfo = launcherAppsActivityInfo,
-                        onClickApp = onClickApp,
-                    )
+                    val configuredApps = launcherAppsActivityInfoData.launcherAppsActivityInfos.filter {
+                        it.componentName in launcherAppsActivityInfoData.configuredComponentNames
+                    }
+                    val otherApps = launcherAppsActivityInfoData.launcherAppsActivityInfos.filterNot {
+                        it.componentName in launcherAppsActivityInfoData.configuredComponentNames
+                    }
+                    if (configuredApps.isNotEmpty()) {
+                        item(span = { GridItemSpan(maxLineSpan) }) {
+                            Text(
+                                modifier = Modifier.padding(start = 16.dp, top = 12.dp, bottom = 4.dp),
+                                text = stringResource(R.string.configured),
+                            )
+                        }
+                        items(items = configuredApps, key = { it.componentName }) { launcherAppsActivityInfo ->
+                            AppItem(launcherAppsActivityInfo = launcherAppsActivityInfo, onClickApp = onClickApp)
+                        }
+                    }
+                    if (otherApps.isNotEmpty()) {
+                        item(span = { GridItemSpan(maxLineSpan) }) {
+                            Text(
+                                modifier = Modifier.padding(start = 16.dp, top = 12.dp, bottom = 4.dp),
+                                text = stringResource(R.string.all_apps),
+                            )
+                        }
+                        items(items = otherApps, key = { it.componentName }) { launcherAppsActivityInfo ->
+                            AppItem(
+                                launcherAppsActivityInfo = launcherAppsActivityInfo,
+                                onClickApp = onClickApp,
+                            )
+                        }
+                    }
                 }
             }
         }
-       }
-      }
     }
 
     if (showSortLauncherAppsActivityInfoDialog) {

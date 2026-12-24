@@ -22,9 +22,9 @@ import com.android.geto.domain.common.dispatcher.GetoDispatchers
 import com.android.geto.domain.model.SecureSetting
 import com.android.geto.domain.model.SettingType
 import com.android.geto.domain.platform.SecureSettingsWrapper
+import javax.inject.Inject
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.withContext
-import javax.inject.Inject
 
 class GetSecureSettingsByNameUseCase @Inject constructor(
     private val secureSettingsWrapper: SecureSettingsWrapper,

@@ -29,9 +29,9 @@ import com.android.geto.domain.common.dispatcher.GetoDispatchers
 import com.android.geto.domain.platform.PackageManagerWrapper
 import com.android.geto.platform.drawable.AndroidDrawableWrapper
 import dagger.hilt.android.qualifiers.ApplicationContext
+import javax.inject.Inject
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.withContext
-import javax.inject.Inject
 
 internal class DefaultPackageManagerWrapper @Inject constructor(
     private val androidDrawableWrapper: AndroidDrawableWrapper,

@@ -34,9 +34,9 @@ import com.android.geto.domain.model.SettingType.SECURE
 import com.android.geto.domain.model.SettingType.SYSTEM
 import com.android.geto.domain.platform.SecureSettingsWrapper
 import dagger.hilt.android.qualifiers.ApplicationContext
+import javax.inject.Inject
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.withContext
-import javax.inject.Inject
 
 internal class DefaultSecureSettingsWrapper @Inject constructor(
     @param:Dispatcher(IO) private val ioDispatcher: CoroutineDispatcher,
@@ -51,12 +51,10 @@ internal class DefaultSecureSettingsWrapper @Inject constructor(
         Settings.NameValueTable.VALUE,
     )
 
-    override fun hasWriteSecureSettingsPermission(): Boolean {
-        return ContextCompat.checkSelfPermission(
-            context,
-            Manifest.permission.WRITE_SECURE_SETTINGS,
-        ) == PackageManager.PERMISSION_GRANTED
-    }
+    override fun hasWriteSecureSettingsPermission(): Boolean = ContextCompat.checkSelfPermission(
+        context,
+        Manifest.permission.WRITE_SECURE_SETTINGS,
+    ) == PackageManager.PERMISSION_GRANTED
 
     override suspend fun canWriteSecureSettings(
         settingType: SettingType,

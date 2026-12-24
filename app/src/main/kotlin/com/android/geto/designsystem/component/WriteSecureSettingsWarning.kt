@@ -83,8 +83,7 @@ fun WriteSecureSettingsWarning(
     }
 }
 
-private fun Context.hasWriteSecureSettingsPermission(): Boolean =
-    ContextCompat.checkSelfPermission(this, Manifest.permission.WRITE_SECURE_SETTINGS) == PackageManager.PERMISSION_GRANTED
+private fun Context.hasWriteSecureSettingsPermission(): Boolean = ContextCompat.checkSelfPermission(this, Manifest.permission.WRITE_SECURE_SETTINGS) == PackageManager.PERMISSION_GRANTED
 
 @Composable
 private fun PermissionWarningCard(

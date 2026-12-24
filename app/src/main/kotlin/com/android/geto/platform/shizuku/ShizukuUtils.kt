@@ -24,9 +24,7 @@ import rikka.shizuku.Shizuku
 
 object ShizukuUtils {
 
-    fun isShizukuAvailable(): Boolean {
-        return runCatching { Shizuku.pingBinder() }.getOrDefault(false)
-    }
+    fun isShizukuAvailable(): Boolean = runCatching { Shizuku.pingBinder() }.getOrDefault(false)
 
     fun isShizukuPermissionGranted(): Boolean {
         if (!isShizukuAvailable()) return false

@@ -22,9 +22,9 @@ import com.android.geto.domain.common.dispatcher.GetoDispatchers
 import com.android.geto.domain.model.AddAppSettingResult
 import com.android.geto.domain.model.AppSetting
 import com.android.geto.domain.repository.AppSettingsRepository
+import javax.inject.Inject
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.withContext
-import javax.inject.Inject
 
 class AddAppSettingUseCase @Inject constructor(
     private val appSettingsRepository: AppSettingsRepository,

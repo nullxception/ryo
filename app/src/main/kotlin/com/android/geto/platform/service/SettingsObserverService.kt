@@ -34,10 +34,10 @@ import androidx.core.app.ServiceCompat
 import com.android.geto.R
 import com.android.geto.platform.notificationmanager.AndroidNotificationManagerWrapper
 import dagger.hilt.android.AndroidEntryPoint
+import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
-import javax.inject.Inject
 
 private const val NOTIFICATION_ID = 1
 private const val SERVICE_ACTION_STOP = "com.android.geto.action.STOP"

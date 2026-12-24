@@ -46,7 +46,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.android.geto.R
 import com.android.geto.designsystem.component.DialogContainer
-import com.android.geto.designsystem.theme.supportsDynamicTheming
 import com.android.geto.domain.model.SortLauncherAppsActivityInfo
 import com.android.geto.domain.model.SortOrderLauncherAppsActivityInfo
 

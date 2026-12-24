@@ -21,9 +21,9 @@ import com.android.geto.data.room.dao.AppSettingsDao
 import com.android.geto.data.room.model.AppSettingEntity
 import com.android.geto.domain.model.AppSetting
 import com.android.geto.domain.repository.AppSettingsRepository
+import javax.inject.Inject
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
-import javax.inject.Inject
 
 class DefaultAppSettingsRepository @Inject constructor(private val appSettingsDao: AppSettingsDao) : AppSettingsRepository {
 

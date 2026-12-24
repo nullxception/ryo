@@ -23,11 +23,11 @@ import com.android.geto.domain.model.Theme
 import com.android.geto.domain.repository.UserDataRepository
 import com.android.geto.platform.service.SettingsObserverService
 import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
 import kotlinx.coroutines.flow.SharingStarted.Companion.WhileSubscribed
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
-import javax.inject.Inject
 
 @HiltViewModel
 class SettingsViewModel @Inject constructor(

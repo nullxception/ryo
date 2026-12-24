@@ -29,8 +29,8 @@ import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.navigation.NavDestination
 import androidx.navigation.NavDestination.Companion.hasRoute
-import com.android.geto.feature.appsettings.navigation.AppSettingsRouteData
 import com.android.geto.feature.apps.navigation.AppsRouteData
+import com.android.geto.feature.appsettings.navigation.AppSettingsRouteData
 import com.android.geto.feature.home.navigation.HomeRouteData
 import com.android.geto.feature.settings.navigation.SettingsRouteData
 

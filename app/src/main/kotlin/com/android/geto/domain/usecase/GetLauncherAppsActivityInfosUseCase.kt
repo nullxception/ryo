@@ -27,11 +27,11 @@ import com.android.geto.domain.model.SortOrderLauncherAppsActivityInfo
 import com.android.geto.domain.platform.LauncherAppsWrapper
 import com.android.geto.domain.repository.AppSettingsRepository
 import com.android.geto.domain.repository.UserDataRepository
+import javax.inject.Inject
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flowOn
-import javax.inject.Inject
 
 class GetLauncherAppsActivityInfosUseCase @Inject constructor(
     private val launcherAppsWrapper: LauncherAppsWrapper,

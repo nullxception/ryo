@@ -30,8 +30,8 @@ import com.android.geto.domain.model.SortLauncherAppsActivityInfo
 import com.android.geto.domain.model.SortOrderLauncherAppsActivityInfo
 import com.android.geto.domain.model.Theme
 import com.android.geto.domain.model.UserData
-import kotlinx.coroutines.flow.map
 import javax.inject.Inject
+import kotlinx.coroutines.flow.map
 
 class UserPreferencesDataSource @Inject constructor(private val userPreferences: DataStore<UserPreferences>) {
     val userData = userPreferences.data.map {

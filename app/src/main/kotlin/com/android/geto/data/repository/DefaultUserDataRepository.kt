@@ -23,8 +23,8 @@ import com.android.geto.domain.model.SortOrderLauncherAppsActivityInfo
 import com.android.geto.domain.model.Theme
 import com.android.geto.domain.model.UserData
 import com.android.geto.domain.repository.UserDataRepository
-import kotlinx.coroutines.flow.Flow
 import javax.inject.Inject
+import kotlinx.coroutines.flow.Flow
 
 class DefaultUserDataRepository @Inject constructor(
     private val userPreferencesDataSource: UserPreferencesDataSource,
