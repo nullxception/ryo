@@ -282,7 +282,7 @@ private fun Success(
                 } else {
                     LargeTopAppBar(
                         modifier = hazeBlurModifier,
-                        title = { Text(stringResource(R.string.apps)) },
+                        title = { Text(stringResource(R.string.app_name)) },
                         actions = {
                             IconButton(onClick = { searching = true }) {
                                 Icon(Icons.Default.Search, contentDescription = stringResource(R.string.search))
