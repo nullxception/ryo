@@ -1,6 +1,7 @@
 /*
  *
  *   Copyright 2023 Einstein Blanco
+ *   Copyright 2026 Chaldealabs
  *
  *   Licensed under the GNU General Public License v3.0 (the "License");
  *   you may not use this file except in compliance with the License.
@@ -24,10 +25,11 @@ import android.content.Context
 import android.content.Context.NOTIFICATION_SERVICE
 import android.os.Build
 import androidx.annotation.RequiresApi
+import com.android.geto.domain.platform.NotificationManagerWrapper
 import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
 
-internal class DefaultNotificationManagerWrapper @Inject constructor(@param:ApplicationContext private val context: Context) : AndroidNotificationManagerWrapper {
+internal class DefaultNotificationManagerWrapper @Inject constructor(@param:ApplicationContext private val context: Context) : NotificationManagerWrapper {
     private val notificationManager =
         context.getSystemService(NOTIFICATION_SERVICE) as NotificationManager
 

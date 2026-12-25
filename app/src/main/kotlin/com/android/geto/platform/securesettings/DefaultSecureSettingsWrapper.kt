@@ -18,15 +18,10 @@
  */
 package com.android.geto.platform.securesettings
 
-import android.Manifest
 import android.content.Context
-import android.content.pm.PackageManager
 import android.provider.Settings
-import androidx.core.content.ContextCompat
 import androidx.core.database.getLongOrNull
 import androidx.core.database.getStringOrNull
-import com.android.geto.domain.common.dispatcher.Dispatcher
-import com.android.geto.domain.common.dispatcher.GetoDispatchers.IO
 import com.android.geto.domain.model.SecureSetting
 import com.android.geto.domain.model.SettingType
 import com.android.geto.domain.model.SettingType.GLOBAL
@@ -35,11 +30,10 @@ import com.android.geto.domain.model.SettingType.SYSTEM
 import com.android.geto.domain.platform.SecureSettingsWrapper
 import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
-import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
 internal class DefaultSecureSettingsWrapper @Inject constructor(
-    @param:Dispatcher(IO) private val ioDispatcher: CoroutineDispatcher,
     @param:ApplicationContext private val context: Context,
 ) : SecureSettingsWrapper {
 
@@ -51,38 +45,31 @@ internal class DefaultSecureSettingsWrapper @Inject constructor(
         Settings.NameValueTable.VALUE,
     )
 
-    override fun hasWriteSecureSettingsPermission(): Boolean = ContextCompat.checkSelfPermission(
-        context,
-        Manifest.permission.WRITE_SECURE_SETTINGS,
-    ) == PackageManager.PERMISSION_GRANTED
-
-    override suspend fun canWriteSecureSettings(
+    override fun canWriteSecureSettings(
         settingType: SettingType,
         key: String,
         value: String,
-    ): Boolean = withContext(ioDispatcher) {
-        when (settingType) {
-            SYSTEM -> Settings.System.putString(
-                contentResolver,
-                key,
-                value,
-            )
+    ): Boolean = when (settingType) {
+        SYSTEM -> Settings.System.putString(
+            contentResolver,
+            key,
+            value,
+        )
 
-            SECURE -> Settings.Secure.putString(
-                contentResolver,
-                key,
-                value,
-            )
+        SECURE -> Settings.Secure.putString(
+            contentResolver,
+            key,
+            value,
+        )
 
-            GLOBAL -> Settings.Global.putString(
-                contentResolver,
-                key,
-                value,
-            )
-        }
+        GLOBAL -> Settings.Global.putString(
+            contentResolver,
+            key,
+            value,
+        )
     }
 
-    override suspend fun getSecureSettings(settingType: SettingType): List<SecureSetting> = withContext(ioDispatcher) {
+    override suspend fun getSecureSettings(settingType: SettingType): List<SecureSetting> = withContext(Dispatchers.IO) {
         val cursor = when (settingType) {
             SYSTEM -> contentResolver.query(
                 Settings.System.CONTENT_URI,

@@ -1,6 +1,7 @@
 /*
  *
  *   Copyright 2023 Einstein Blanco
+ *   Copyright 2026 Chaldealabs
  *
  *   Licensed under the GNU General Public License v3.0 (the "License");
  *   you may not use this file except in compliance with the License.
@@ -32,7 +33,7 @@ import android.provider.Settings
 import androidx.core.app.NotificationCompat
 import androidx.core.app.ServiceCompat
 import com.android.geto.R
-import com.android.geto.platform.notificationmanager.AndroidNotificationManagerWrapper
+import com.android.geto.domain.platform.NotificationManagerWrapper
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -45,7 +46,7 @@ private const val SERVICE_ACTION_STOP = "com.android.geto.action.STOP"
 @AndroidEntryPoint
 class SettingsObserverService : Service() {
     @Inject
-    lateinit var androidNotificationManagerWrapper: AndroidNotificationManagerWrapper
+    lateinit var notificationManagerWrapper: NotificationManagerWrapper
 
     private val observer = object : ContentObserver(Handler(Looper.getMainLooper())) {
         override fun onChange(selfChange: Boolean, uri: Uri?) {
@@ -67,7 +68,7 @@ class SettingsObserverService : Service() {
                 else -> getString(R.string.unknown)
             }
 
-            androidNotificationManagerWrapper.notify(
+            notificationManagerWrapper.notify(
                 id = NOTIFICATION_ID,
                 notification = getNotification(
                     title = category,
@@ -167,7 +168,7 @@ class SettingsObserverService : Service() {
         text: String,
     ): Notification = NotificationCompat.Builder(
         this,
-        AndroidNotificationManagerWrapper.NOTIFICATION_CHANNEL_ID,
+        NotificationManagerWrapper.NOTIFICATION_CHANNEL_ID,
     )
         .setSmallIcon(android.R.drawable.ic_menu_info_details)
         .setContentTitle(title)

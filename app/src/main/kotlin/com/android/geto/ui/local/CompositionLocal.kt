@@ -1,6 +1,7 @@
 /*
  *
  *   Copyright 2023 Einstein Blanco
+ *   Copyright 2026 Chaldealabs
  *
  *   Licensed under the GNU General Public License v3.0 (the "License");
  *   you may not use this file except in compliance with the License.
@@ -18,13 +19,13 @@
 package com.android.geto.ui.local
 
 import androidx.compose.runtime.staticCompositionLocalOf
-import com.android.geto.platform.launcherapps.AndroidLauncherAppsWrapper
-import com.android.geto.platform.notificationmanager.AndroidNotificationManagerWrapper
+import com.android.geto.domain.platform.LauncherAppsWrapper
+import com.android.geto.domain.platform.NotificationManagerWrapper
 
-val LocalLauncherApps = staticCompositionLocalOf<AndroidLauncherAppsWrapper> {
+val LocalLauncherApps = staticCompositionLocalOf<LauncherAppsWrapper> {
     error("No LauncherAppsWrapper provided")
 }
 
-val LocalNotificationManager = staticCompositionLocalOf<AndroidNotificationManagerWrapper> {
+val LocalNotificationManager = staticCompositionLocalOf<NotificationManagerWrapper> {
     error("No NotificationManagerWrapper provided")
 }

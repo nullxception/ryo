@@ -77,6 +77,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -95,15 +96,14 @@ import androidx.core.app.NotificationCompat
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.android.geto.R
-import com.android.geto.domain.model.AddAppSettingResult
 import com.android.geto.domain.model.AppSetting
 import com.android.geto.domain.model.AppSettingTemplate
-import com.android.geto.domain.model.AppSettingsResult
-import com.android.geto.domain.model.GetPinShortcutResult
-import com.android.geto.domain.model.RequestPinShortcutResult
 import com.android.geto.domain.model.SecureSetting
 import com.android.geto.domain.model.SettingType
-import com.android.geto.domain.model.UpdatePinShortcutResult
+import com.android.geto.domain.platform.NotificationManagerWrapper
+import com.android.geto.domain.platform.NotificationManagerWrapper.Companion.ACTION_REVERT_SETTINGS
+import com.android.geto.domain.platform.NotificationManagerWrapper.Companion.NOTIFICATION_EXTRA_COMPONENT_NAME
+import com.android.geto.domain.platform.NotificationManagerWrapper.Companion.NOTIFICATION_EXTRA_NOTIFICATION_ID
 import com.android.geto.feature.appsettings.dialog.AppSettingDialog
 import com.android.geto.feature.appsettings.dialog.RequestPinShortcutDialog
 import com.android.geto.feature.appsettings.dialog.TemplateDialog
@@ -111,10 +111,6 @@ import com.android.geto.feature.appsettings.dialog.UpdatePinShortcutDialog
 import com.android.geto.feature.appsettings.dialog.WriteSecureSettingsDialog
 import com.android.geto.feature.appsettings.navigation.AppSettingsRouteData
 import com.android.geto.platform.broadcastreceiver.RevertSettingsBroadcastReceiver
-import com.android.geto.platform.notificationmanager.AndroidNotificationManagerWrapper
-import com.android.geto.platform.notificationmanager.AndroidNotificationManagerWrapper.Companion.ACTION_REVERT_SETTINGS
-import com.android.geto.platform.notificationmanager.AndroidNotificationManagerWrapper.Companion.NOTIFICATION_EXTRA_COMPONENT_NAME
-import com.android.geto.platform.notificationmanager.AndroidNotificationManagerWrapper.Companion.NOTIFICATION_EXTRA_NOTIFICATION_ID
 import com.android.geto.ui.local.LocalLauncherApps
 import com.android.geto.ui.local.LocalNotificationManager
 import dev.chrisbanes.haze.HazeInput
@@ -124,7 +120,7 @@ import dev.chrisbanes.haze.blur.HazeColorEffect
 import dev.chrisbanes.haze.blur.hazeBlur
 import dev.chrisbanes.haze.hazeSource
 import dev.chrisbanes.haze.rememberHazeState
-import kotlinx.coroutines.FlowPreview
+import kotlinx.coroutines.flow.Flow
 
 @Composable
 internal fun AppSettingsRoute(
@@ -133,38 +129,27 @@ internal fun AppSettingsRoute(
     appSettingsRouteData: AppSettingsRouteData,
     onNavigationIconClick: () -> Unit,
 ) {
-    val appSettingsUiState by viewModel.appSettingsUiState.collectAsStateWithLifecycle()
+    val appSettingsUiState by viewModel.uiState.collectAsStateWithLifecycle()
 
-    val secureSettings by viewModel.secureSettings.collectAsStateWithLifecycle()
+    val snackbarHostState = remember { SnackbarHostState() }
 
-    val applyAppSettingsResult by viewModel.applyAppSettingsResult.collectAsStateWithLifecycle()
+    var showWriteSecureSettingsDialog by remember { mutableStateOf(false) }
 
-    val revertAppSettingsResult by viewModel.revertAppSettingsResult.collectAsStateWithLifecycle()
-
-    val addAppSettingResult by viewModel.addAppSettingsResult.collectAsStateWithLifecycle()
-
-    val activityIcon by viewModel.activityIcon.collectAsStateWithLifecycle()
-
-    val requestPinShortcutResult by viewModel.requestPinShortcutResult.collectAsStateWithLifecycle()
-
-    val appSettingTemplates by viewModel.appSettingTemplates.collectAsStateWithLifecycle()
-
-    val getPinShortcutResult by viewModel.getPinShortcutResult.collectAsStateWithLifecycle()
-
-    val updatePinShortcutResult by viewModel.updatePinShortcutResult.collectAsStateWithLifecycle()
+    AppSettingsEvents(
+        events = viewModel.events,
+        snackbarHostState = snackbarHostState,
+        componentName = appSettingsRouteData.componentName,
+        activityIcon = appSettingsUiState.activityIcon,
+        onRequestWriteSecureSettings = {
+            showWriteSecureSettingsDialog = true
+        },
+    )
 
     AppSettingsScreen(
         modifier = modifier,
         appSettingsRouteData = appSettingsRouteData,
         appSettingsUiState = appSettingsUiState,
-        activityIcon = activityIcon,
-        secureSettings = secureSettings,
-        addAppSettingResult = addAppSettingResult,
-        applyAppSettingsResult = applyAppSettingsResult,
-        revertAppSettingsResult = revertAppSettingsResult,
-        requestPinShortcutResult = requestPinShortcutResult,
-        appSettingTemplates = appSettingTemplates,
-        updatePinShortcutResult = updatePinShortcutResult,
+        snackbarHostState = snackbarHostState,
         onApplyAppSettings = viewModel::applyAppSettings,
         onRevertAppSettings = viewModel::revertAppSettings,
         onCheckAppSetting = viewModel::checkAppSetting,
@@ -172,17 +157,70 @@ internal fun AppSettingsRoute(
         onAddAppSetting = viewModel::addAppSetting,
         onRequestPinShortcut = viewModel::requestPinShortcut,
         onGetSecureSettingsByName = viewModel::getSecureSettingsByName,
-        onResetApplyAppSettingsResult = viewModel::resetApplyAppSettingsResult,
-        onResetRequestPinShortcutResult = viewModel::resetRequestPinShortcutResult,
-        onResetRevertAppSettingsResult = viewModel::resetRevertAppSettingsResult,
-        onResetAddAppSettingResult = viewModel::resetAddAppSettingResult,
+        onGetPinShortcut = viewModel::getPinShortcut,
+        onDismissPinShortcutDialog = viewModel::dismissPinShortcutDialog,
+        onUpdatePinShortcut = viewModel::updatePinShortcut,
         onNavigationIconClick = onNavigationIconClick,
-        getPinShortcutResult = getPinShortcutResult,
-        onGetPinShortcut = viewModel::getPinShorcut,
-        onResetGetPinShortcutResult = viewModel::resetGetPinShortcutResult,
-        onUpdatePinShortcut = viewModel::updatePinShorcut,
-        onResetUpdatePinShortcutResult = viewModel::resetUpdatePinShortcutResult,
     )
+
+    if (showWriteSecureSettingsDialog) {
+        WriteSecureSettingsDialog(
+            onDismissRequest = {
+                showWriteSecureSettingsDialog = false
+            },
+        )
+    }
+}
+
+@Composable
+private fun AppSettingsEvents(
+    events: Flow<AppSettingsEvent>,
+    snackbarHostState: SnackbarHostState,
+    componentName: String,
+    activityIcon: ByteArray?,
+    onRequestWriteSecureSettings: () -> Unit,
+) {
+    val context = LocalContext.current
+
+    val launcherApps = LocalLauncherApps.current
+
+    val notificationManager = LocalNotificationManager.current
+
+    val currentActivityIcon by rememberUpdatedState(activityIcon)
+
+    val currentOnRequestWriteSecureSettings by rememberUpdatedState(onRequestWriteSecureSettings)
+
+    LaunchedEffect(events) {
+        events.collect { event ->
+            when (event) {
+                is AppSettingsEvent.ShowMessage -> {
+                    snackbarHostState.showSnackbar(message = context.getString(event.messageRes))
+                }
+
+                AppSettingsEvent.AppSettingsApplied -> {
+                    val notificationId = componentName.hashCode()
+
+                    notificationManager.notify(
+                        id = notificationId,
+                        notification = getNotification(
+                            context = context,
+                            notificationId = notificationId,
+                            componentName = componentName,
+                            icon = currentActivityIcon,
+                            contentTitle = context.getString(R.string.ryo_settings),
+                            contentText = context.getString(R.string.apply_success),
+                        ),
+                    )
+
+                    launcherApps.startMainActivity(componentName = componentName)
+                }
+
+                AppSettingsEvent.RequestWriteSecureSettings -> {
+                    currentOnRequestWriteSecureSettings()
+                }
+            }
+        }
+    }
 }
 
 @VisibleForTesting
@@ -192,15 +230,7 @@ internal fun AppSettingsScreen(
     modifier: Modifier = Modifier,
     appSettingsRouteData: AppSettingsRouteData,
     appSettingsUiState: AppSettingsUiState,
-    activityIcon: ByteArray?,
-    secureSettings: List<SecureSetting>,
-    addAppSettingResult: AddAppSettingResult?,
-    applyAppSettingsResult: AppSettingsResult?,
-    revertAppSettingsResult: AppSettingsResult?,
-    requestPinShortcutResult: RequestPinShortcutResult?,
-    appSettingTemplates: List<AppSettingTemplate>,
-    getPinShortcutResult: GetPinShortcutResult?,
-    updatePinShortcutResult: UpdatePinShortcutResult?,
+    snackbarHostState: SnackbarHostState,
     onApplyAppSettings: () -> Unit,
     onRevertAppSettings: () -> Unit,
     onCheckAppSetting: (appSetting: AppSetting) -> Unit,
@@ -212,27 +242,18 @@ internal fun AppSettingsScreen(
         longLabel: String,
     ) -> Unit,
     onGetSecureSettingsByName: (settingType: SettingType, text: String) -> Unit,
-    onResetApplyAppSettingsResult: () -> Unit,
-    onResetRequestPinShortcutResult: () -> Unit,
-    onResetRevertAppSettingsResult: () -> Unit,
-    onResetAddAppSettingResult: () -> Unit,
-    onNavigationIconClick: () -> Unit,
     onGetPinShortcut: () -> Unit,
-    onResetGetPinShortcutResult: () -> Unit,
+    onDismissPinShortcutDialog: () -> Unit,
     onUpdatePinShortcut: (
         icon: ByteArray?,
         shortLabel: String,
         longLabel: String,
     ) -> Unit,
-    onResetUpdatePinShortcutResult: () -> Unit,
+    onNavigationIconClick: () -> Unit,
 ) {
     var showAppSettingDialog by remember { mutableStateOf(false) }
 
     var showTemplateDialog by remember { mutableStateOf(false) }
-
-    var showWriteSecureSettingsDialog by remember { mutableStateOf(false) }
-
-    val snackbarHostState = remember { SnackbarHostState() }
 
     val topAppBarScrollBehavior = enterAlwaysScrollBehavior()
     val hazeState = rememberHazeState()
@@ -255,27 +276,6 @@ internal fun AppSettingsScreen(
     val hazeBlurModifier = Modifier.hazeBlur(input = HazeInput.Backdrop(hazeState), style = hazeStyle)
     val topContentPadding = WindowInsets.statusBars.asPaddingValues().calculateTopPadding() +
         TopAppBarDefaults.LargeAppBarExpandedHeight
-
-    AppSettingsLaunchedEffects(
-        appSettingsRouteData = appSettingsRouteData,
-        snackbarHostState = snackbarHostState,
-        activityIcon = activityIcon,
-        addAppSettingResult = addAppSettingResult,
-        applyAppSettingsResult = applyAppSettingsResult,
-        revertAppSettingsResult = revertAppSettingsResult,
-        requestPinShortcutResult = requestPinShortcutResult,
-        getPinShortcutResult = getPinShortcutResult,
-        updatePinShortcutResult = updatePinShortcutResult,
-        onResetApplyAppSettingsResult = onResetApplyAppSettingsResult,
-        onResetRevertAppSettingsResult = onResetRevertAppSettingsResult,
-        onResetRequestPinShortcutResult = onResetRequestPinShortcutResult,
-        onResetAddAppSettingResult = onResetAddAppSettingResult,
-        onShowWriteSecureSettingsDialog = {
-            showWriteSecureSettingsDialog = true
-        },
-        onResetGetPinShortcutResult = onResetGetPinShortcutResult,
-        onResetUpdatePinShortcutResult = onResetUpdatePinShortcutResult,
-    )
 
     BoxWithConstraints(modifier = modifier.fillMaxSize()) {
         val stacked = maxWidth < 340.dp
@@ -315,24 +315,24 @@ internal fun AppSettingsScreen(
                                 bottom = floatingBarClearance,
                             ),
                     ) {
-                        when (appSettingsUiState) {
-                            AppSettingsUiState.Loading -> {
+                        when {
+                            appSettingsUiState.isLoading -> {
                                 CircularProgressIndicator(modifier = Modifier.align(Alignment.Center))
                             }
 
-                            is AppSettingsUiState.Success -> {
-                                if (appSettingsUiState.appSettings.isNotEmpty()) {
-                                    Success(
-                                        appSettingsUiState = appSettingsUiState,
-                                        onCheckAppSetting = onCheckAppSetting,
-                                        onDeleteAppSettingsItem = onDeleteAppSetting,
-                                    )
-                                } else {
-                                    Empty(
-                                        title = stringResource(R.string.no_settings_found),
-                                        subtitle = stringResource(R.string.add_your_first_settings),
-                                    )
-                                }
+                            appSettingsUiState.appSettings.isNotEmpty() -> {
+                                Success(
+                                    appSettings = appSettingsUiState.appSettings,
+                                    onCheckAppSetting = onCheckAppSetting,
+                                    onDeleteAppSettingsItem = onDeleteAppSetting,
+                                )
+                            }
+
+                            else -> {
+                                Empty(
+                                    title = stringResource(R.string.no_settings_found),
+                                    subtitle = stringResource(R.string.add_your_first_settings),
+                                )
                             }
                         }
                     }
@@ -359,7 +359,7 @@ internal fun AppSettingsScreen(
     if (showAppSettingDialog) {
         AppSettingDialog(
             componentName = appSettingsRouteData.componentName,
-            secureSettings = secureSettings,
+            secureSettings = appSettingsUiState.secureSettings,
             onAddAppSetting = onAddAppSetting,
             onDismissRequest = {
                 showAppSettingDialog = false
@@ -370,7 +370,7 @@ internal fun AppSettingsScreen(
 
     if (showTemplateDialog) {
         TemplateDialog(
-            appSettingTemplates = appSettingTemplates,
+            appSettingTemplates = appSettingsUiState.appSettingTemplates,
             componentName = appSettingsRouteData.componentName,
             onAddAppSetting = onAddAppSetting,
             onDismissRequest = {
@@ -379,262 +379,26 @@ internal fun AppSettingsScreen(
         )
     }
 
-    if (showWriteSecureSettingsDialog) {
-        WriteSecureSettingsDialog(
-            onDismissRequest = {
-                showWriteSecureSettingsDialog = false
-            },
-        )
-    }
-
-    when (getPinShortcutResult) {
-        GetPinShortcutResult.RequestPinShortcut -> {
+    when (val pinShortcutDialog = appSettingsUiState.pinShortcutDialog) {
+        PinShortcutDialog.Request -> {
             RequestPinShortcutDialog(
-                icon = activityIcon,
+                icon = appSettingsUiState.activityIcon,
                 initialLabel = appSettingsRouteData.activityLabel,
-                onDismissRequest = onResetGetPinShortcutResult,
+                onDismissRequest = onDismissPinShortcutDialog,
                 onRequestPinShortcut = onRequestPinShortcut,
             )
         }
 
-        is GetPinShortcutResult.UpdatePinShortcut -> {
+        is PinShortcutDialog.Update -> {
             UpdatePinShortcutDialog(
-                icon = activityIcon,
-                getoShortcutInfoCompat = getPinShortcutResult.getoShortcutInfoCompat,
-                onDismissRequest = onResetGetPinShortcutResult,
+                icon = appSettingsUiState.activityIcon,
+                getoShortcutInfoCompat = pinShortcutDialog.shortcut,
+                onDismissRequest = onDismissPinShortcutDialog,
                 onUpdatePinShortcut = onUpdatePinShortcut,
             )
         }
 
-        GetPinShortcutResult.UnsupportedLauncher, null -> Unit
-    }
-}
-
-@OptIn(FlowPreview::class)
-@Composable
-private fun AppSettingsLaunchedEffects(
-    appSettingsRouteData: AppSettingsRouteData,
-    snackbarHostState: SnackbarHostState,
-    activityIcon: ByteArray?,
-    addAppSettingResult: AddAppSettingResult?,
-    applyAppSettingsResult: AppSettingsResult?,
-    revertAppSettingsResult: AppSettingsResult?,
-    requestPinShortcutResult: RequestPinShortcutResult?,
-    getPinShortcutResult: GetPinShortcutResult?,
-    updatePinShortcutResult: UpdatePinShortcutResult?,
-    onResetApplyAppSettingsResult: () -> Unit,
-    onResetRevertAppSettingsResult: () -> Unit,
-    onResetRequestPinShortcutResult: () -> Unit,
-    onResetAddAppSettingResult: () -> Unit,
-    onShowWriteSecureSettingsDialog: () -> Unit,
-    onResetGetPinShortcutResult: () -> Unit,
-    onResetUpdatePinShortcutResult: () -> Unit,
-) {
-    val context = LocalContext.current
-
-    val androidLauncherAppsWrapper = LocalLauncherApps.current
-
-    val androidNotificationManagerWrapper = LocalNotificationManager.current
-
-    val appSettingsDisabled = stringResource(id = R.string.app_settings_disabled)
-
-    val emptyAppSettingsList = stringResource(id = R.string.empty_app_settings_list)
-
-    val getoSettings = stringResource(id = R.string.ryo_settings)
-
-    val applySuccess = stringResource(id = R.string.apply_success)
-
-    val applyFailure = stringResource(id = R.string.apply_failure)
-
-    val revertFailure = stringResource(id = R.string.revert_failure)
-
-    val revertSuccess = stringResource(id = R.string.revert_success)
-
-    val shortcutUpdateImmutableShortcuts =
-        stringResource(id = R.string.shortcut_update_immutable_shortcuts)
-
-    val shortcutUpdateFailed = stringResource(id = R.string.shortcut_update_failed)
-
-    val shortcutUpdateSuccess = stringResource(id = R.string.shortcut_update_success)
-
-    val supportedLauncher = stringResource(id = R.string.supported_launcher)
-
-    val unsupportedLauncher = stringResource(id = R.string.unsupported_launcher)
-
-    val invalidValues = stringResource(R.string.settings_has_invalid_values)
-
-    val appSettingAddSuccess = stringResource(R.string.app_setting_added_successfully)
-
-    val appSettingAddFailed = stringResource(R.string.app_setting_already_exists)
-
-    LaunchedEffect(key1 = applyAppSettingsResult) {
-        when (applyAppSettingsResult) {
-            AppSettingsResult.DisabledAppSettings -> {
-                snackbarHostState.showSnackbar(message = appSettingsDisabled)
-
-                onResetApplyAppSettingsResult()
-            }
-
-            AppSettingsResult.EmptyAppSettings -> {
-                snackbarHostState.showSnackbar(message = emptyAppSettingsList)
-
-                onResetApplyAppSettingsResult()
-            }
-
-            AppSettingsResult.Failure -> {
-                snackbarHostState.showSnackbar(message = applyFailure)
-
-                onResetApplyAppSettingsResult()
-            }
-
-            AppSettingsResult.NoPermission -> {
-                onShowWriteSecureSettingsDialog()
-
-                onResetApplyAppSettingsResult()
-            }
-
-            AppSettingsResult.Success -> {
-                val notificationId = appSettingsRouteData.componentName.hashCode()
-
-                androidNotificationManagerWrapper.notify(
-                    id = notificationId,
-                    notification = getNotification(
-                        context = context,
-                        notificationId = notificationId,
-                        componentName = appSettingsRouteData.componentName,
-                        icon = activityIcon,
-                        contentTitle = getoSettings,
-                        contentText = applySuccess,
-                    ),
-                )
-
-                androidLauncherAppsWrapper.startMainActivity(componentName = appSettingsRouteData.componentName)
-
-                onResetApplyAppSettingsResult()
-            }
-
-            AppSettingsResult.InvalidValues -> {
-                snackbarHostState.showSnackbar(message = invalidValues)
-
-                onResetApplyAppSettingsResult()
-            }
-
-            null -> Unit
-        }
-    }
-
-    LaunchedEffect(key1 = revertAppSettingsResult) {
-        when (revertAppSettingsResult) {
-            AppSettingsResult.DisabledAppSettings -> {
-                snackbarHostState.showSnackbar(message = appSettingsDisabled)
-            }
-
-            AppSettingsResult.EmptyAppSettings -> {
-                snackbarHostState.showSnackbar(message = emptyAppSettingsList)
-
-                onResetRevertAppSettingsResult()
-            }
-
-            AppSettingsResult.Failure -> {
-                snackbarHostState.showSnackbar(message = revertFailure)
-
-                onResetRevertAppSettingsResult()
-            }
-
-            AppSettingsResult.NoPermission -> {
-                onShowWriteSecureSettingsDialog()
-
-                onResetRevertAppSettingsResult()
-            }
-
-            AppSettingsResult.Success -> {
-                snackbarHostState.showSnackbar(message = revertSuccess)
-
-                onResetRevertAppSettingsResult()
-            }
-
-            AppSettingsResult.InvalidValues -> {
-                snackbarHostState.showSnackbar(message = invalidValues)
-
-                onResetRevertAppSettingsResult()
-            }
-
-            null -> Unit
-        }
-    }
-
-    LaunchedEffect(key1 = requestPinShortcutResult) {
-        when (requestPinShortcutResult) {
-            RequestPinShortcutResult.SupportedLauncher -> {
-                snackbarHostState.showSnackbar(message = supportedLauncher)
-
-                onResetRequestPinShortcutResult()
-            }
-
-            RequestPinShortcutResult.UnsupportedLauncher -> {
-                snackbarHostState.showSnackbar(message = unsupportedLauncher)
-
-                onResetRequestPinShortcutResult()
-            }
-
-            null -> Unit
-        }
-    }
-
-    LaunchedEffect(key1 = addAppSettingResult) {
-        when (addAppSettingResult) {
-            AddAppSettingResult.Success -> {
-                snackbarHostState.showSnackbar(message = appSettingAddSuccess)
-
-                onResetAddAppSettingResult()
-            }
-
-            AddAppSettingResult.Failed -> {
-                snackbarHostState.showSnackbar(message = appSettingAddFailed)
-
-                onResetAddAppSettingResult()
-            }
-
-            null -> Unit
-        }
-    }
-
-    LaunchedEffect(key1 = getPinShortcutResult) {
-        if (getPinShortcutResult == GetPinShortcutResult.UnsupportedLauncher) {
-            snackbarHostState.showSnackbar(message = unsupportedLauncher)
-
-            onResetGetPinShortcutResult()
-        }
-    }
-
-    LaunchedEffect(key1 = updatePinShortcutResult) {
-        when (updatePinShortcutResult) {
-            UpdatePinShortcutResult.UnsupportedLauncher -> {
-                snackbarHostState.showSnackbar(message = unsupportedLauncher)
-
-                onResetUpdatePinShortcutResult()
-            }
-
-            UpdatePinShortcutResult.UpdateSuccess -> {
-                snackbarHostState.showSnackbar(message = shortcutUpdateSuccess)
-
-                onResetUpdatePinShortcutResult()
-            }
-
-            UpdatePinShortcutResult.UpdateFailure -> {
-                snackbarHostState.showSnackbar(message = shortcutUpdateFailed)
-
-                onResetUpdatePinShortcutResult()
-            }
-
-            UpdatePinShortcutResult.UpdateImmutableShortcuts -> {
-                snackbarHostState.showSnackbar(message = shortcutUpdateImmutableShortcuts)
-
-                onResetUpdatePinShortcutResult()
-            }
-
-            null -> Unit
-        }
+        null -> Unit
     }
 }
 
@@ -871,12 +635,12 @@ private fun Empty(
 @Composable
 private fun Success(
     modifier: Modifier = Modifier,
-    appSettingsUiState: AppSettingsUiState.Success,
+    appSettings: List<AppSetting>,
     onCheckAppSetting: (AppSetting) -> Unit,
     onDeleteAppSettingsItem: (AppSetting) -> Unit,
 ) {
     LazyColumn(modifier = modifier) {
-        items(items = appSettingsUiState.appSettings, key = { it.id }) { appSettings ->
+        items(items = appSettings, key = { it.id }) { appSettings ->
             AppSettingItem(
                 appSetting = appSettings,
                 onCheckedChange = { check ->
@@ -956,7 +720,7 @@ private fun getNotification(
 
     return NotificationCompat.Builder(
         context,
-        AndroidNotificationManagerWrapper.NOTIFICATION_CHANNEL_ID,
+        NotificationManagerWrapper.NOTIFICATION_CHANNEL_ID,
     ).apply {
         setSmallIcon(com.android.geto.R.drawable.baseline_settings_24)
 

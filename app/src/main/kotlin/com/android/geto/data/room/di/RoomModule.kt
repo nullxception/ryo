@@ -1,6 +1,7 @@
 /*
  *
  *   Copyright 2023 Einstein Blanco
+ *   Copyright 2026 Chaldealabs
  *
  *   Licensed under the GNU General Public License v3.0 (the "License");
  *   you may not use this file except in compliance with the License.
@@ -20,6 +21,7 @@ package com.android.geto.data.room.di
 import android.content.Context
 import androidx.room.Room
 import com.android.geto.data.room.AppDatabase
+import com.android.geto.data.room.dao.AppSettingsDao
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -37,4 +39,8 @@ internal object RoomModule {
         AppDatabase::class.java,
         AppDatabase.DATABASE_NAME,
     ).build()
+
+    @Provides
+    @Singleton
+    fun appSettingsDao(appDatabase: AppDatabase): AppSettingsDao = appDatabase.appSettingsDao()
 }

@@ -1,6 +1,7 @@
 /*
  *
  *   Copyright 2023 Einstein Blanco
+ *   Copyright 2026 Chaldealabs
  *
  *   Licensed under the GNU General Public License v3.0 (the "License");
  *   you may not use this file except in compliance with the License.
@@ -18,41 +19,29 @@
 package com.android.geto.platform.assetmanager
 
 import android.content.Context
-import com.android.geto.domain.common.dispatcher.Dispatcher
-import com.android.geto.domain.common.dispatcher.GetoDispatchers.IO
 import com.android.geto.domain.model.AppSettingTemplate
 import com.android.geto.domain.platform.AssetManagerWrapper
-import com.google.gson.Gson
-import com.google.gson.JsonSyntaxException
-import com.google.gson.reflect.TypeToken
 import dagger.hilt.android.qualifiers.ApplicationContext
-import java.io.IOException
 import javax.inject.Inject
-import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import kotlinx.serialization.json.Json
 
 internal class DefaultAssetManagerWrapper @Inject constructor(
-    @param:Dispatcher(IO) private val ioDispatcher: CoroutineDispatcher,
     @param:ApplicationContext private val context: Context,
 ) : AssetManagerWrapper {
-    private val appSettingsType = object : TypeToken<List<AppSettingTemplate>>() {}.type
-
-    var appSettingTemplatesJson = "AppSettingTemplates.json"
-
-    override suspend fun getAppSettingTemplates(): List<AppSettingTemplate> = withContext(ioDispatcher) {
+    override suspend fun getAppSettingTemplates(): List<AppSettingTemplate> = withContext(Dispatchers.IO) {
         val jsonString = try {
             context.assets
-                .open(appSettingTemplatesJson)
+                .open("AppSettingTemplates.json")
                 .bufferedReader()
                 .use { it.readText() }
-        } catch (_: IOException) {
-            null
+        } catch (_: Exception) {
+            return@withContext emptyList()
         }
 
-        try {
-            Gson().fromJson(jsonString, appSettingsType) ?: emptyList()
-        } catch (_: JsonSyntaxException) {
-            emptyList()
-        }
+        runCatching {
+            Json.decodeFromString<List<AppSettingTemplate>>(jsonString)
+        }.getOrDefault(emptyList())
     }
 }

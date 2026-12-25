@@ -1,6 +1,7 @@
 /*
  *
  *   Copyright 2023 Einstein Blanco
+ *   Copyright 2026 Chaldealabs
  *
  *   Licensed under the GNU General Public License v3.0 (the "License");
  *   you may not use this file except in compliance with the License.
@@ -19,14 +20,20 @@ package com.android.geto.feature.apps
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.android.geto.data.preferences.UserPreferences
+import com.android.geto.domain.model.LauncherAppsActivityInfo
+import com.android.geto.domain.model.LauncherAppsActivityInfoData
 import com.android.geto.domain.model.SortLauncherAppsActivityInfo
 import com.android.geto.domain.model.SortOrderLauncherAppsActivityInfo
-import com.android.geto.domain.repository.UserDataRepository
-import com.android.geto.domain.usecase.GetLauncherAppsActivityInfosUseCase
+import com.android.geto.domain.platform.LauncherAppsWrapper
+import com.android.geto.domain.repository.AppSettingsRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
@@ -34,17 +41,69 @@ import kotlinx.coroutines.launch
 
 @HiltViewModel
 class AppsViewModel @Inject constructor(
-    getLauncherAppsActivityInfosUseCase: GetLauncherAppsActivityInfosUseCase,
-    private val userDataRepository: UserDataRepository,
+    launcherAppsWrapper: LauncherAppsWrapper,
+    private val userPreferences: UserPreferences,
+    appSettingsRepository: AppSettingsRepository,
 ) : ViewModel() {
-    private var _textFlow = MutableStateFlow<String?>(null)
+    private val _textFlow = MutableStateFlow<String?>(null)
 
     val appsUiState =
-        getLauncherAppsActivityInfosUseCase(textFlow = _textFlow).map(AppsUiState::Success).stateIn(
-            viewModelScope,
-            SharingStarted.WhileSubscribed(5000),
-            AppsUiState.Loading,
-        )
+        combine(
+            _textFlow,
+            launcherAppsWrapper.getActivityListFlow(),
+            userPreferences.userData,
+            appSettingsRepository.appSettingsFlow,
+        ) { text, launcherAppsActivityInfos, userData, appSettings ->
+            val comparator = when (userData.sortLauncherAppsActivityInfo) {
+                SortLauncherAppsActivityInfo.Name -> {
+                    compareBy(String.CASE_INSENSITIVE_ORDER) { it.activityLabel }
+                }
+
+                SortLauncherAppsActivityInfo.UpdateTime -> {
+                    compareBy<LauncherAppsActivityInfo> { it.lastUpdateTime }
+                        .thenBy(String.CASE_INSENSITIVE_ORDER) { it.activityLabel }
+                }
+
+                SortLauncherAppsActivityInfo.InstallTime -> {
+                    compareBy<LauncherAppsActivityInfo> { it.firstInstallTime }
+                        .thenBy(String.CASE_INSENSITIVE_ORDER) { it.activityLabel }
+                }
+            }
+
+            val filteredLauncherAppsActivityInfos = if (userData.showSystem) {
+                launcherAppsActivityInfos
+            } else {
+                launcherAppsActivityInfos.filterNot { it.isSystem }
+            }
+
+            val sortedLauncherAppsActivityInfos = filteredLauncherAppsActivityInfos.sortedWith(
+                if (userData.sortOrderLauncherAppsActivityInfo == SortOrderLauncherAppsActivityInfo.Ascending) {
+                    comparator
+                } else {
+                    comparator.reversed()
+                },
+            )
+
+            LauncherAppsActivityInfoData(
+                launcherAppsActivityInfos = if (text.isNullOrEmpty()) {
+                    sortedLauncherAppsActivityInfos
+                } else {
+                    sortedLauncherAppsActivityInfos.filter {
+                        it.activityLabel.contains(
+                            other = text,
+                            ignoreCase = true,
+                        )
+                    }
+                },
+                configuredComponentNames = appSettings.mapTo(mutableSetOf()) { it.componentName },
+                userData = userData,
+            )
+        }.flowOn(Dispatchers.Default)
+            .map(AppsUiState::Success).stateIn(
+                viewModelScope,
+                SharingStarted.WhileSubscribed(5000),
+                AppsUiState.Loading,
+            )
 
     fun search(text: String) {
         _textFlow.update { text }
@@ -52,13 +111,13 @@ class AppsViewModel @Inject constructor(
 
     fun updateSortLauncherAppsActivityInfo(sortLauncherAppsActivityInfo: SortLauncherAppsActivityInfo) {
         viewModelScope.launch {
-            userDataRepository.updateSortLauncherAppsActivityInfo(sortLauncherAppsActivityInfo = sortLauncherAppsActivityInfo)
+            userPreferences.updateSortLauncherAppsActivityInfo(sortLauncherAppsActivityInfo = sortLauncherAppsActivityInfo)
         }
     }
 
     fun updateSortOrderLauncherAppsActivityInfo(sortOrderLauncherAppsActivityInfo: SortOrderLauncherAppsActivityInfo) {
         viewModelScope.launch {
-            userDataRepository.updateSortOrderLauncherAppsActivityInfo(
+            userPreferences.updateSortOrderLauncherAppsActivityInfo(
                 sortOrderLauncherAppsActivityInfo = sortOrderLauncherAppsActivityInfo,
             )
         }
@@ -66,7 +125,7 @@ class AppsViewModel @Inject constructor(
 
     fun updateShowSystem(showSystem: Boolean) {
         viewModelScope.launch {
-            userDataRepository.updateShowSystem(showSystem = showSystem)
+            userPreferences.updateShowSystem(showSystem = showSystem)
         }
     }
 }

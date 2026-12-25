@@ -1,6 +1,7 @@
 /*
  *
  *   Copyright 2023 Einstein Blanco
+ *   Copyright 2026 Chaldealabs
  *
  *   Licensed under the GNU General Public License v3.0 (the "License");
  *   you may not use this file except in compliance with the License.
@@ -20,38 +21,40 @@ package com.android.geto.platform.broadcastreceiver
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
-import com.android.geto.common.ApplicationScope
-import com.android.geto.domain.usecase.RevertAppSettingsUseCase
-import com.android.geto.platform.notificationmanager.AndroidNotificationManagerWrapper
-import com.android.geto.platform.notificationmanager.AndroidNotificationManagerWrapper.Companion.NOTIFICATION_EXTRA_COMPONENT_NAME
-import com.android.geto.platform.notificationmanager.AndroidNotificationManagerWrapper.Companion.NOTIFICATION_EXTRA_NOTIFICATION_ID
+import com.android.geto.domain.platform.NotificationManagerWrapper
+import com.android.geto.domain.platform.NotificationManagerWrapper.Companion.NOTIFICATION_EXTRA_COMPONENT_NAME
+import com.android.geto.domain.platform.NotificationManagerWrapper.Companion.NOTIFICATION_EXTRA_NOTIFICATION_ID
+import com.android.geto.domain.usecase.AppSettingsUseCase
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 
 @AndroidEntryPoint
 class RevertSettingsBroadcastReceiver @Inject constructor() : BroadcastReceiver() {
 
     @Inject
-    @ApplicationScope
-    lateinit var appScope: CoroutineScope
+    lateinit var appSettingsUseCase: AppSettingsUseCase
 
     @Inject
-    lateinit var revertAppSettingsUseCase: RevertAppSettingsUseCase
-
-    @Inject
-    lateinit var notificationManagerWrapper: AndroidNotificationManagerWrapper
+    lateinit var notificationManagerWrapper: NotificationManagerWrapper
 
     override fun onReceive(context: Context?, intent: Intent?) {
         val componentName = intent?.extras?.getString(NOTIFICATION_EXTRA_COMPONENT_NAME) ?: return
 
         val notificationId = intent.extras?.getInt(NOTIFICATION_EXTRA_NOTIFICATION_ID) ?: return
 
-        appScope.launch {
-            revertAppSettingsUseCase(componentName = componentName)
+        val pendingResult = goAsync()
 
-            notificationManagerWrapper.cancel(notificationId)
+        CoroutineScope(Dispatchers.Default).launch {
+            try {
+                appSettingsUseCase.revert(componentName = componentName)
+
+                notificationManagerWrapper.cancel(notificationId)
+            } finally {
+                pendingResult.finish()
+            }
         }
     }
 }

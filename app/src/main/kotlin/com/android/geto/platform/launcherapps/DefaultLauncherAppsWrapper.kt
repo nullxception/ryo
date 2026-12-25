@@ -26,14 +26,12 @@ import android.os.Handler
 import android.os.Looper
 import android.os.Process.myUserHandle
 import android.os.UserHandle
-import com.android.geto.domain.common.dispatcher.Dispatcher
-import com.android.geto.domain.common.dispatcher.GetoDispatchers.Default
 import com.android.geto.domain.model.LauncherAppsActivityInfo
 import com.android.geto.domain.platform.LauncherAppsWrapper
 import com.android.geto.domain.platform.PackageManagerWrapper
 import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
-import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
@@ -44,11 +42,9 @@ import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.launch
 
 internal class DefaultLauncherAppsWrapper @Inject constructor(
-    @param:Dispatcher(Default) private val defaultDispatcher: CoroutineDispatcher,
     @param:ApplicationContext private val context: Context,
     private val packageManagerWrapper: PackageManagerWrapper,
-) : LauncherAppsWrapper,
-    AndroidLauncherAppsWrapper {
+) : LauncherAppsWrapper {
     private val launcherApps =
         context.getSystemService(Context.LAUNCHER_APPS_SERVICE) as LauncherApps
 
@@ -129,7 +125,7 @@ internal class DefaultLauncherAppsWrapper @Inject constructor(
         awaitClose {
             launcherApps.unregisterCallback(callback)
         }
-    }.distinctUntilChanged().flowOn(defaultDispatcher)
+    }.distinctUntilChanged().flowOn(Dispatchers.Default)
 
     private suspend fun LauncherActivityInfo.toLauncherAppsActivityInfo(): LauncherAppsActivityInfo = LauncherAppsActivityInfo(
         componentName = componentName.flattenToString(),

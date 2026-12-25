@@ -1,6 +1,7 @@
 /*
  *
  *   Copyright 2023 Einstein Blanco
+ *   Copyright 2026 Chaldealabs
  *
  *   Licensed under the GNU General Public License v3.0 (the "License");
  *   you may not use this file except in compliance with the License.
@@ -29,9 +30,9 @@ import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.compose.rememberNavController
 import com.android.geto.designsystem.theme.GetoTheme
+import com.android.geto.domain.platform.LauncherAppsWrapper
+import com.android.geto.domain.platform.NotificationManagerWrapper
 import com.android.geto.navigation.GetoNavHost
-import com.android.geto.platform.launcherapps.AndroidLauncherAppsWrapper
-import com.android.geto.platform.notificationmanager.AndroidNotificationManagerWrapper
 import com.android.geto.ui.local.LocalLauncherApps
 import com.android.geto.ui.local.LocalNotificationManager
 import dagger.hilt.android.AndroidEntryPoint
@@ -40,10 +41,10 @@ import javax.inject.Inject
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {
     @Inject
-    lateinit var androidLauncherAppsWrapper: AndroidLauncherAppsWrapper
+    lateinit var launcherAppsWrapper: LauncherAppsWrapper
 
     @Inject
-    lateinit var androidNotificationManagerWrapper: AndroidNotificationManagerWrapper
+    lateinit var notificationManagerWrapper: NotificationManagerWrapper
 
     private val viewModel: MainActivityViewModel by viewModels()
 
@@ -56,8 +57,8 @@ class MainActivity : ComponentActivity() {
 
         setContent {
             CompositionLocalProvider(
-                LocalLauncherApps provides androidLauncherAppsWrapper,
-                LocalNotificationManager provides androidNotificationManagerWrapper,
+                LocalLauncherApps provides launcherAppsWrapper,
+                LocalNotificationManager provides notificationManagerWrapper,
             ) {
                 val navController = rememberNavController()
 

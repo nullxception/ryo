@@ -1,6 +1,7 @@
 /*
  *
  *   Copyright 2023 Einstein Blanco
+ *   Copyright 2026 Chaldealabs
  *
  *   Licensed under the GNU General Public License v3.0 (the "License");
  *   you may not use this file except in compliance with the License.
@@ -20,7 +21,7 @@ package com.android.geto.activity.shortcut
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.android.geto.domain.platform.PackageManagerWrapper
-import com.android.geto.domain.usecase.ApplyAppSettingsUseCase
+import com.android.geto.domain.usecase.AppSettingsUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -30,7 +31,7 @@ import kotlinx.coroutines.launch
 
 @HiltViewModel
 class ShortcutActivityViewModel @Inject constructor(
-    private val applyAppSettingsUseCase: ApplyAppSettingsUseCase,
+    private val appSettingsUseCase: AppSettingsUseCase,
     private val packageManagerWrapper: PackageManagerWrapper,
 ) : ViewModel() {
     private val _shortcutActivityUiState =
@@ -41,7 +42,7 @@ class ShortcutActivityViewModel @Inject constructor(
         viewModelScope.launch {
             _shortcutActivityUiState.update {
                 ShortcutActivityUiState.Success(
-                    appSettingsResult = applyAppSettingsUseCase(componentName = componentName),
+                    appSettingsResult = appSettingsUseCase.apply(componentName = componentName),
                     applicationIcon = packageManagerWrapper.getActivityIcon(componentName = componentName),
                 )
             }

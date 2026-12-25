@@ -22,9 +22,7 @@ import com.android.geto.domain.model.SecureSetting
 import com.android.geto.domain.model.SettingType
 
 interface SecureSettingsWrapper {
-    fun hasWriteSecureSettingsPermission(): Boolean
-
-    suspend fun canWriteSecureSettings(
+    fun canWriteSecureSettings(
         settingType: SettingType,
         key: String,
         value: String,

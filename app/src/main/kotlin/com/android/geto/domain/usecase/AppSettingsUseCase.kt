@@ -17,23 +17,27 @@
  */
 package com.android.geto.domain.usecase
 
-import com.android.geto.domain.common.dispatcher.Dispatcher
-import com.android.geto.domain.common.dispatcher.GetoDispatchers
+import com.android.geto.domain.model.AppSetting
 import com.android.geto.domain.model.AppSettingsResult
 import com.android.geto.domain.platform.SecureSettingsWrapper
 import com.android.geto.domain.repository.AppSettingsRepository
 import javax.inject.Inject
-import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
-class RevertAppSettingsUseCase @Inject constructor(
+class AppSettingsUseCase @Inject constructor(
     private val appSettingsRepository: AppSettingsRepository,
     private val secureSettingsWrapper: SecureSettingsWrapper,
-    @param:Dispatcher(GetoDispatchers.Default) private val defaultDispatcher: CoroutineDispatcher,
 ) {
-    suspend operator fun invoke(componentName: String): AppSettingsResult = withContext(defaultDispatcher) {
-        val appSettings =
-            appSettingsRepository.getAppSettingsByComponentName(componentName = componentName)
+    suspend fun apply(componentName: String): AppSettingsResult = write(componentName) { it.valueOnLaunch }
+
+    suspend fun revert(componentName: String): AppSettingsResult = write(componentName) { it.valueOnRevert }
+
+    private suspend fun write(
+        componentName: String,
+        value: (AppSetting) -> String,
+    ): AppSettingsResult = withContext(Dispatchers.Default) {
+        val appSettings = appSettingsRepository.getAppSettingsByComponentName(componentName = componentName)
 
         if (appSettings.isEmpty()) return@withContext AppSettingsResult.EmptyAppSettings
 
@@ -44,7 +48,7 @@ class RevertAppSettingsUseCase @Inject constructor(
                     secureSettingsWrapper.canWriteSecureSettings(
                         settingType = it.settingType,
                         key = it.key,
-                        value = it.valueOnRevert,
+                        value = value(it),
                     )
                 }
             ) {

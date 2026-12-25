@@ -32,13 +32,13 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import com.android.geto.domain.model.AppSettingsResult
+import com.android.geto.domain.platform.LauncherAppsWrapper
+import com.android.geto.domain.platform.NotificationManagerWrapper
+import com.android.geto.domain.platform.NotificationManagerWrapper.Companion.ACTION_REVERT_SETTINGS
+import com.android.geto.domain.platform.NotificationManagerWrapper.Companion.NOTIFICATION_EXTRA_COMPONENT_NAME
+import com.android.geto.domain.platform.NotificationManagerWrapper.Companion.NOTIFICATION_EXTRA_NOTIFICATION_ID
 import com.android.geto.domain.platform.ShortcutManagerCompatWrapper
 import com.android.geto.platform.broadcastreceiver.RevertSettingsBroadcastReceiver
-import com.android.geto.platform.launcherapps.AndroidLauncherAppsWrapper
-import com.android.geto.platform.notificationmanager.AndroidNotificationManagerWrapper
-import com.android.geto.platform.notificationmanager.AndroidNotificationManagerWrapper.Companion.ACTION_REVERT_SETTINGS
-import com.android.geto.platform.notificationmanager.AndroidNotificationManagerWrapper.Companion.NOTIFICATION_EXTRA_COMPONENT_NAME
-import com.android.geto.platform.notificationmanager.AndroidNotificationManagerWrapper.Companion.NOTIFICATION_EXTRA_NOTIFICATION_ID
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
 import kotlinx.coroutines.launch
@@ -46,10 +46,10 @@ import kotlinx.coroutines.launch
 @AndroidEntryPoint
 class ShortcutActivity : ComponentActivity() {
     @Inject
-    lateinit var androidNotificationManagerWrapper: AndroidNotificationManagerWrapper
+    lateinit var notificationManagerWrapper: NotificationManagerWrapper
 
     @Inject
-    lateinit var androidLauncherAppsWrapper: AndroidLauncherAppsWrapper
+    lateinit var launcherAppsWrapper: LauncherAppsWrapper
 
     private val viewModel: ShortcutActivityViewModel by viewModels()
 
@@ -70,7 +70,7 @@ class ShortcutActivity : ComponentActivity() {
                     if (shortcutActivityUiState is ShortcutActivityUiState.Success) {
                         when (shortcutActivityUiState.appSettingsResult) {
                             AppSettingsResult.Success -> {
-                                androidNotificationManagerWrapper.notify(
+                                notificationManagerWrapper.notify(
                                     id = notificationId,
                                     notification = getNotification(
                                         notificationId = notificationId,
@@ -81,13 +81,13 @@ class ShortcutActivity : ComponentActivity() {
                                     ),
                                 )
 
-                                androidLauncherAppsWrapper.startMainActivity(componentName = componentName)
+                                launcherAppsWrapper.startMainActivity(componentName = componentName)
 
                                 finish()
                             }
 
                             AppSettingsResult.Failure -> {
-                                androidNotificationManagerWrapper.notify(
+                                notificationManagerWrapper.notify(
                                     id = notificationId,
                                     notification = getNotification(
                                         notificationId = notificationId,
@@ -102,7 +102,7 @@ class ShortcutActivity : ComponentActivity() {
                             }
 
                             AppSettingsResult.NoPermission -> {
-                                androidNotificationManagerWrapper.notify(
+                                notificationManagerWrapper.notify(
                                     id = notificationId,
                                     notification = getNotification(
                                         notificationId = notificationId,
@@ -117,7 +117,7 @@ class ShortcutActivity : ComponentActivity() {
                             }
 
                             AppSettingsResult.InvalidValues -> {
-                                androidNotificationManagerWrapper.notify(
+                                notificationManagerWrapper.notify(
                                     id = notificationId,
                                     notification = getNotification(
                                         notificationId = notificationId,
@@ -132,7 +132,7 @@ class ShortcutActivity : ComponentActivity() {
                             }
 
                             AppSettingsResult.EmptyAppSettings -> {
-                                androidNotificationManagerWrapper.notify(
+                                notificationManagerWrapper.notify(
                                     id = notificationId,
                                     notification = getNotification(
                                         notificationId = notificationId,
@@ -147,7 +147,7 @@ class ShortcutActivity : ComponentActivity() {
                             }
 
                             AppSettingsResult.DisabledAppSettings -> {
-                                androidNotificationManagerWrapper.notify(
+                                notificationManagerWrapper.notify(
                                     id = notificationId,
                                     notification = getNotification(
                                         notificationId = notificationId,
@@ -191,7 +191,7 @@ class ShortcutActivity : ComponentActivity() {
 
         return NotificationCompat.Builder(
             this,
-            AndroidNotificationManagerWrapper.NOTIFICATION_CHANNEL_ID,
+            NotificationManagerWrapper.NOTIFICATION_CHANNEL_ID,
         ).apply {
             setSmallIcon(com.android.geto.R.drawable.baseline_settings_24)
 

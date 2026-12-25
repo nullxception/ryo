@@ -27,7 +27,6 @@ plugins {
     alias(libs.plugins.kotlin.serialization)
     alias(libs.plugins.ksp)
     alias(libs.plugins.room)
-    alias(libs.plugins.protobuf)
 }
 
 android {
@@ -60,7 +59,6 @@ android {
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_11
         targetCompatibility = JavaVersion.VERSION_11
-        isCoreLibraryDesugaringEnabled = true
     }
 
     buildFeatures.compose = true
@@ -95,26 +93,7 @@ room {
     schemaDirectory("$projectDir/schemas")
 }
 
-protobuf {
-    protoc {
-        artifact =
-            libs.protobuf.protoc
-                .get()
-                .toString()
-    }
-    generateProtoTasks {
-        all().forEach { task ->
-            task.builtins {
-                register("java") { option("lite") }
-                register("kotlin") { option("lite") }
-            }
-        }
-    }
-}
-
 dependencies {
-    coreLibraryDesugaring(libs.android.desugarJdkLibs)
-
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.accompanist.permissions)
     implementation(libs.androidx.activity.ktx)
@@ -137,13 +116,11 @@ dependencies {
     implementation(libs.androidx.compose.runtime)
     implementation(libs.androidx.compose.ui.tooling.preview)
     implementation(libs.coil.kt.compose)
-    implementation(libs.androidx.dataStore.core)
-    implementation(libs.gson)
+    implementation(libs.androidx.datastore.preferences)
     implementation(libs.hilt.android)
     implementation(libs.javax.inject)
     implementation(libs.kotlinx.coroutines.core)
     implementation(libs.kotlinx.serialization.json)
-    implementation(libs.protobuf.kotlin.lite)
     implementation(libs.room.runtime)
     implementation(libs.room.ktx)
 

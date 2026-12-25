@@ -22,39 +22,38 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.pm.ApplicationInfo
 import android.content.pm.PackageManager
+import android.graphics.Bitmap
+import android.graphics.drawable.Drawable
 import android.os.Build
 import android.util.LruCache
-import com.android.geto.domain.common.dispatcher.Dispatcher
-import com.android.geto.domain.common.dispatcher.GetoDispatchers
+import androidx.core.graphics.drawable.toBitmap
 import com.android.geto.domain.platform.PackageManagerWrapper
-import com.android.geto.platform.drawable.AndroidDrawableWrapper
 import dagger.hilt.android.qualifiers.ApplicationContext
+import java.io.ByteArrayOutputStream
 import javax.inject.Inject
-import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
 internal class DefaultPackageManagerWrapper @Inject constructor(
-    private val androidDrawableWrapper: AndroidDrawableWrapper,
     @param:ApplicationContext private val context: Context,
-    @param:Dispatcher(GetoDispatchers.IO) private val ioDispatcher: CoroutineDispatcher,
 ) : PackageManagerWrapper {
     private val packageManager = context.packageManager
     private val activityIconCache = LruCache<String, ByteArray>(128)
     private val lastUpdateTimeCache = LruCache<String, Long>(256)
 
-    override suspend fun getActivityIcon(componentName: String): ByteArray? = activityIconCache.get(componentName) ?: withContext(ioDispatcher) {
+    override suspend fun getActivityIcon(componentName: String): ByteArray? = activityIconCache.get(componentName) ?: withContext(Dispatchers.IO) {
         try {
             ComponentName.unflattenFromString(componentName)?.let {
-                androidDrawableWrapper.toByteArray(
-                    drawable = packageManager.getActivityIcon(it),
-                ).also { bytes -> activityIconCache.put(componentName, bytes) }
+                packageManager.getActivityIcon(it).toPngBytes().also { bytes ->
+                    activityIconCache.put(componentName, bytes)
+                }
             }
         } catch (_: PackageManager.NameNotFoundException) {
             null
         }
     }
 
-    override suspend fun getLastInstallTime(packageName: String): Long = lastUpdateTimeCache.get(packageName) ?: withContext(ioDispatcher) {
+    override suspend fun getLastInstallTime(packageName: String): Long = lastUpdateTimeCache.get(packageName) ?: withContext(Dispatchers.IO) {
         val packageInfo = try {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
                 packageManager.getPackageInfo(
@@ -82,4 +81,12 @@ internal class DefaultPackageManagerWrapper @Inject constructor(
     }
 
     override fun isSystem(flags: Int): Boolean = (flags and (ApplicationInfo.FLAG_SYSTEM or ApplicationInfo.FLAG_UPDATED_SYSTEM_APP)) != 0
+
+    private fun Drawable.toPngBytes(): ByteArray {
+        val stream = ByteArrayOutputStream()
+
+        toBitmap().compress(Bitmap.CompressFormat.PNG, 30, stream)
+
+        return stream.toByteArray()
+    }
 }

@@ -1,6 +1,7 @@
 /*
  *
  *   Copyright 2023 Einstein Blanco
+ *   Copyright 2026 Chaldealabs
  *
  *   Licensed under the GNU General Public License v3.0 (the "License");
  *   you may not use this file except in compliance with the License.
@@ -17,6 +18,9 @@
  */
 package com.android.geto.domain.model
 
+import kotlinx.serialization.Serializable
+
+@Serializable
 data class AppSettingTemplate(
     val settingType: SettingType,
     val label: String,

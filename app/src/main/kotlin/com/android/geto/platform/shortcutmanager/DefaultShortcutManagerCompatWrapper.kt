@@ -1,6 +1,7 @@
 /*
  *
  *   Copyright 2023 Einstein Blanco
+ *   Copyright 2026 Chaldealabs
  *
  *   Licensed under the GNU General Public License v3.0 (the "License");
  *   you may not use this file except in compliance with the License.
@@ -23,19 +24,16 @@ import android.graphics.BitmapFactory
 import androidx.core.content.pm.ShortcutInfoCompat
 import androidx.core.content.pm.ShortcutManagerCompat
 import androidx.core.graphics.drawable.IconCompat
-import com.android.geto.domain.common.dispatcher.Dispatcher
-import com.android.geto.domain.common.dispatcher.GetoDispatchers.Default
 import com.android.geto.domain.model.GetoShortcutInfoCompat
 import com.android.geto.domain.platform.ShortcutManagerCompatWrapper
 import com.android.geto.domain.platform.ShortcutManagerCompatWrapper.Companion.SHORTCUT_EXTRA_COMPONENT_NAME
 import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
-import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
 internal class DefaultShortcutManagerCompatWrapper @Inject constructor(
     @param:ApplicationContext private val context: Context,
-    @param:Dispatcher(Default) private val defaultDispatcher: CoroutineDispatcher,
 ) : ShortcutManagerCompatWrapper {
     override fun isRequestPinShortcutSupported(): Boolean = ShortcutManagerCompat.isRequestPinShortcutSupported(context)
 
@@ -76,7 +74,7 @@ internal class DefaultShortcutManagerCompatWrapper @Inject constructor(
         ),
     )
 
-    override suspend fun getShortcuts(): List<GetoShortcutInfoCompat> = withContext(defaultDispatcher) {
+    override suspend fun getShortcuts(): List<GetoShortcutInfoCompat> = withContext(Dispatchers.Default) {
         ShortcutManagerCompat.getShortcuts(
             context,
             ShortcutManagerCompat.FLAG_MATCH_PINNED,

@@ -1,6 +1,7 @@
 /*
  *
  *   Copyright 2023 Einstein Blanco
+ *   Copyright 2026 Chaldealabs
  *
  *   Licensed under the GNU General Public License v3.0 (the "License");
  *   you may not use this file except in compliance with the License.
@@ -20,21 +21,21 @@ package com.android.geto
 import android.app.Application
 import android.app.NotificationManager
 import android.os.Build
-import com.android.geto.platform.notificationmanager.AndroidNotificationManagerWrapper
+import com.android.geto.domain.platform.NotificationManagerWrapper
 import dagger.hilt.android.HiltAndroidApp
 import javax.inject.Inject
 
 @HiltAndroidApp
 class GetoApplication : Application() {
     @Inject
-    lateinit var notificationManagerWrapper: AndroidNotificationManagerWrapper
+    lateinit var notificationManagerWrapper: NotificationManagerWrapper
 
     override fun onCreate() {
         super.onCreate()
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             notificationManagerWrapper.createNotificationChannel(
-                channelId = AndroidNotificationManagerWrapper.NOTIFICATION_CHANNEL_ID,
+                channelId = NotificationManagerWrapper.NOTIFICATION_CHANNEL_ID,
                 name = getString(R.string.app_name),
                 importance = NotificationManager.IMPORTANCE_DEFAULT,
             )

@@ -1,6 +1,7 @@
 /*
  *
  *   Copyright 2023 Einstein Blanco
+ *   Copyright 2026 Chaldealabs
  *
  *   Licensed under the GNU General Public License v3.0 (the "License");
  *   you may not use this file except in compliance with the License.
@@ -18,9 +19,7 @@
 package com.android.geto.data.repository.di
 
 import com.android.geto.data.repository.DefaultAppSettingsRepository
-import com.android.geto.data.repository.DefaultUserDataRepository
 import com.android.geto.domain.repository.AppSettingsRepository
-import com.android.geto.domain.repository.UserDataRepository
 import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn
@@ -34,8 +33,4 @@ interface RepositoryModule {
     @Binds
     @Singleton
     fun appSettingsRepository(impl: DefaultAppSettingsRepository): AppSettingsRepository
-
-    @Binds
-    @Singleton
-    fun userDataRepository(impl: DefaultUserDataRepository): UserDataRepository
 }

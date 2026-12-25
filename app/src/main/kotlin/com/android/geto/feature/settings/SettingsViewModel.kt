@@ -1,6 +1,7 @@
 /*
  *
  *   Copyright 2023 Einstein Blanco
+ *   Copyright 2026 Chaldealabs
  *
  *   Licensed under the GNU General Public License v3.0 (the "License");
  *   you may not use this file except in compliance with the License.
@@ -19,8 +20,8 @@ package com.android.geto.feature.settings
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.android.geto.data.preferences.UserPreferences
 import com.android.geto.domain.model.Theme
-import com.android.geto.domain.repository.UserDataRepository
 import com.android.geto.platform.service.SettingsObserverService
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
@@ -31,9 +32,9 @@ import kotlinx.coroutines.launch
 
 @HiltViewModel
 class SettingsViewModel @Inject constructor(
-    private val userDataRepository: UserDataRepository,
+    private val userPreferences: UserPreferences,
 ) : ViewModel() {
-    val settingsUiState = userDataRepository.userData.map(SettingsUiState::Success).stateIn(
+    val settingsUiState = userPreferences.userData.map(SettingsUiState::Success).stateIn(
         scope = viewModelScope,
         started = WhileSubscribed(5_000),
         initialValue = SettingsUiState.Loading,
@@ -47,13 +48,13 @@ class SettingsViewModel @Inject constructor(
 
     fun updateTheme(theme: Theme) {
         viewModelScope.launch {
-            userDataRepository.updateTheme(theme = theme)
+            userPreferences.updateTheme(theme = theme)
         }
     }
 
     fun updateDynamicTheme(dynamicTheme: Boolean) {
         viewModelScope.launch {
-            userDataRepository.updateDynamicTheme(dynamicTheme = dynamicTheme)
+            userPreferences.updateDynamicTheme(dynamicTheme = dynamicTheme)
         }
     }
 }

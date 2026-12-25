@@ -1,6 +1,7 @@
 /*
  *
  *   Copyright 2023 Einstein Blanco
+ *   Copyright 2026 Chaldealabs
  *
  *   Licensed under the GNU General Public License v3.0 (the "License");
  *   you may not use this file except in compliance with the License.
@@ -17,10 +18,31 @@
  */
 package com.android.geto.feature.appsettings
 
+import androidx.annotation.StringRes
 import com.android.geto.domain.model.AppSetting
+import com.android.geto.domain.model.AppSettingTemplate
+import com.android.geto.domain.model.GetoShortcutInfoCompat
+import com.android.geto.domain.model.SecureSetting
 
-sealed interface AppSettingsUiState {
-    data class Success(val appSettings: List<AppSetting>) : AppSettingsUiState
+data class AppSettingsUiState(
+    val isLoading: Boolean = true,
+    val appSettings: List<AppSetting> = emptyList(),
+    val activityIcon: ByteArray? = null,
+    val appSettingTemplates: List<AppSettingTemplate> = emptyList(),
+    val secureSettings: List<SecureSetting> = emptyList(),
+    val pinShortcutDialog: PinShortcutDialog? = null,
+)
 
-    data object Loading : AppSettingsUiState
+sealed interface PinShortcutDialog {
+    data object Request : PinShortcutDialog
+
+    data class Update(val shortcut: GetoShortcutInfoCompat) : PinShortcutDialog
+}
+
+sealed interface AppSettingsEvent {
+    data class ShowMessage(@param:StringRes val messageRes: Int) : AppSettingsEvent
+
+    data object AppSettingsApplied : AppSettingsEvent
+
+    data object RequestWriteSecureSettings : AppSettingsEvent
 }
