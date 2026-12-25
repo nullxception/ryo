@@ -62,11 +62,11 @@
   <string name="revert_failure">Settings revert failed</string>
   <string name="revert_success">Settings reverted</string>
   <string name="add_your_first_settings">Add your first settings</string>
-  <string name="add_app_setting">Add App Setting</string>
+  <string name="add_app_setting">Add Setting</string>
   <string name="setting_label">Setting label</string>
   <string name="setting_key">Setting key</string>
-  <string name="setting_value_on_launch">Setting value on launch</string>
-  <string name="setting_value_on_revert">Setting value on revert</string>
+  <string name="setting_value_on_launch">Value on launch</string>
+  <string name="setting_value_on_revert">Value on revert</string>
   <string name="templates">Templates</string>
   <string name="add_shortcut">Add Shortcut</string>
   <string name="update_shortcut">Update Shortcut</string>
@@ -88,17 +88,17 @@
   <string name="no_settings_found">No Settings Found</string>
   <string name="permission">Permission</string>
   <string name="app_setting_already_exists">setting already exists</string>
-  <string name="app_setting_added_successfully">setting added successfully</string>
+  <string name="app_setting_added_successfully">setting added</string>
   <string name="no_permission">Please grant the WRITE_SECURE_SETTINGS permission via ADB</string>
   <string name="write_secure_settings_message">Copy the command below and run it via ADB to grant
     the Write Secure Settings permission</string>
   <string name="okay">Okay</string>
   <string name="permission_required">Permission Required</string>
-  <string name="write_secure_settings_warning">WRITE_SECURE_SETTINGS permission is missing.</string>
+  <string name="write_secure_settings_warning">WRITE_SECURE_SETTINGS permission is missing</string>
   <string name="grant_permission">Grant</string>
   <string name="grant_via_shizuku">Grant via Shizuku</string>
-  <string name="shizuku_not_running">Shizuku service is not running</string>
-  <string name="grant_success">Permission granted successfully!</string>
+  <string name="shizuku_not_running">Shizuku is not running</string>
+  <string name="grant_success">Permission granted</string>
   <string name="grant_failed">Failed to grant permission via Shizuku</string>
   <string name="revert">Revert</string>
   <string name="apply">Apply</string>
