@@ -19,6 +19,7 @@
 
 import org.jetbrains.kotlin.compose.compiler.gradle.ComposeCompilerGradlePluginExtension
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+import java.util.Properties
 
 plugins {
     alias(libs.plugins.android.application)
@@ -44,15 +45,36 @@ android {
 
         vectorDrawables.useSupportLibrary = true
     }
+    val keyPropsFile = rootProject.file("key.properties")
+    if (keyPropsFile.exists()) {
+        signingConfigs {
+            create("key") {
+                val keyPropsFile = rootProject.file("key.properties")
+                Properties()
+                    .apply {
+                        keyPropsFile.inputStream().use(::load)
+                    }
+                    .takeIf { it["storeFile"] != null }
+                    ?.let {
+                        keyAlias = it["keyAlias"].toString()
+                        keyPassword = it["keyPassword"].toString()
+                        storeFile = rootProject.file(it["storeFile"].toString())
+                        storePassword = it["storePassword"].toString()
+                    }
+            }
+        }
+    }
 
     buildTypes {
         debug {
             applicationIdSuffix = ".debug"
+            if (keyPropsFile.exists()) signingConfig = signingConfigs.getByName("key")
         }
         release {
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
+            if (keyPropsFile.exists()) signingConfig = signingConfigs.getByName("key")
         }
     }
 
