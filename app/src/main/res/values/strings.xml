@@ -101,6 +101,7 @@
   <string name="grant_success">Permission granted successfully!</string>
   <string name="grant_failed">Failed to grant permission via Shizuku</string>
   <string name="revert">Revert</string>
+  <string name="apply">Apply</string>
   <string name="settings_observer">Settings Observer</string>
   <string name="waiting_for_changes">Waiting for changes…</string>
   <string name="unknown">Unknown</string>

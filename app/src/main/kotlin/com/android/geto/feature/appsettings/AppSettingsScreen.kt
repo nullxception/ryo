@@ -26,9 +26,13 @@ import android.content.Context
 import android.content.Intent
 import android.graphics.BitmapFactory
 import androidx.annotation.VisibleForTesting
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
@@ -36,21 +40,19 @@ import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyItemScope
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material3.BottomAppBar
-import androidx.compose.material3.BottomAppBarDefaults
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FloatingActionButton
-import androidx.compose.material3.FloatingActionButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LargeTopAppBar
@@ -71,12 +73,16 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import androidx.core.app.NotificationCompat
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -106,6 +112,7 @@ import com.android.geto.platform.notificationmanager.AndroidNotificationManagerW
 import com.android.geto.ui.local.LocalLauncherApps
 import com.android.geto.ui.local.LocalNotificationManager
 import dev.chrisbanes.haze.HazeInput
+import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.blur.HazeBlurStyle
 import dev.chrisbanes.haze.blur.HazeColorEffect
 import dev.chrisbanes.haze.blur.hazeBlur
@@ -242,7 +249,6 @@ internal fun AppSettingsScreen(
     val hazeBlurModifier = Modifier.hazeBlur(input = HazeInput.Backdrop(hazeState), style = hazeStyle)
     val topContentPadding = WindowInsets.statusBars.asPaddingValues().calculateTopPadding() +
         TopAppBarDefaults.LargeAppBarExpandedHeight
-    val bottomContentPadding = 80.dp + WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
 
     AppSettingsLaunchedEffects(
         appSettingsRouteData = appSettingsRouteData,
@@ -265,19 +271,72 @@ internal fun AppSettingsScreen(
         onResetUpdatePinShortcutResult = onResetUpdatePinShortcutResult,
     )
 
-    Scaffold(
-        modifier = modifier.nestedScroll(topAppBarScrollBehavior.nestedScrollConnection),
-        contentWindowInsets = WindowInsets(0, 0, 0, 0),
-        topBar = {
-            AppSettingsTopAppBar(
-                modifier = hazeBlurModifier,
-                title = appSettingsRouteData.activityLabel,
-                scrollBehavior = topAppBarScrollBehavior,
-                onNavigationIconClick = onNavigationIconClick,
-            )
-        },
-        bottomBar = {
-            AppSettingsBottomAppBar(
+    BoxWithConstraints(modifier = modifier.fillMaxSize()) {
+        val stacked = maxWidth < 340.dp
+        val floatingBarClearance = (if (stacked) 148.dp else 80.dp) +
+            WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
+
+        Box(modifier = Modifier.fillMaxSize()) {
+            Scaffold(
+                modifier = Modifier.nestedScroll(topAppBarScrollBehavior.nestedScrollConnection),
+                contentWindowInsets = WindowInsets(0, 0, 0, 0),
+                topBar = {
+                    AppSettingsTopAppBar(
+                        modifier = hazeBlurModifier,
+                        title = appSettingsRouteData.activityLabel,
+                        scrollBehavior = topAppBarScrollBehavior,
+                        onNavigationIconClick = onNavigationIconClick,
+                    )
+                },
+                snackbarHost = {
+                    SnackbarHost(
+                        hostState = snackbarHostState,
+                        modifier = Modifier.padding(bottom = floatingBarClearance),
+                    )
+                },
+            ) { innerPadding ->
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .consumeWindowInsets(innerPadding)
+                        .hazeSource(hazeState),
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .padding(
+                                top = topContentPadding,
+                                bottom = floatingBarClearance,
+                            ),
+                    ) {
+                        when (appSettingsUiState) {
+                            AppSettingsUiState.Loading -> {
+                                CircularProgressIndicator(modifier = Modifier.align(Alignment.Center))
+                            }
+
+                            is AppSettingsUiState.Success -> {
+                                if (appSettingsUiState.appSettings.isNotEmpty()) {
+                                    Success(
+                                        appSettingsUiState = appSettingsUiState,
+                                        onCheckAppSetting = onCheckAppSetting,
+                                        onDeleteAppSettingsItem = onDeleteAppSetting,
+                                    )
+                                } else {
+                                    Empty(
+                                        title = stringResource(R.string.no_settings_found),
+                                        subtitle = stringResource(R.string.add_your_first_settings),
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
+            AppSettingsFloatingBar(
+                modifier = Modifier.align(Alignment.BottomCenter),
+                hazeState = hazeState,
+                stacked = stacked,
                 onRefreshIconClick = onRevertAppSettings,
                 onSettingsIconClick = {
                     showAppSettingDialog = true
@@ -286,48 +345,8 @@ internal fun AppSettingsScreen(
                 onSettingsSuggestIconClick = {
                     showTemplateDialog = true
                 },
-                onFloatingActionButtonClick = onApplyAppSettings,
+                onApplyClick = onApplyAppSettings,
             )
-        },
-        snackbarHost = {
-            SnackbarHost(hostState = snackbarHostState)
-        },
-    ) { innerPadding ->
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .consumeWindowInsets(innerPadding)
-                .hazeSource(hazeState),
-        ) {
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(
-                        top = topContentPadding,
-                        bottom = bottomContentPadding,
-                    ),
-            ) {
-                when (appSettingsUiState) {
-                    AppSettingsUiState.Loading -> {
-                        CircularProgressIndicator(modifier = Modifier.align(Alignment.Center))
-                    }
-
-                    is AppSettingsUiState.Success -> {
-                        if (appSettingsUiState.appSettings.isNotEmpty()) {
-                            Success(
-                                appSettingsUiState = appSettingsUiState,
-                                onCheckAppSetting = onCheckAppSetting,
-                                onDeleteAppSettingsItem = onDeleteAppSetting,
-                            )
-                        } else {
-                            Empty(
-                                title = stringResource(R.string.no_settings_found),
-                                subtitle = stringResource(R.string.add_your_first_settings),
-                            )
-                        }
-                    }
-                }
-            }
         }
     }
 
@@ -640,81 +659,178 @@ private fun AppSettingsTopAppBar(
 }
 
 @Composable
-private fun AppSettingsBottomAppBar(
+private fun AppSettingsFloatingBar(
+    modifier: Modifier = Modifier,
+    hazeState: HazeState,
+    stacked: Boolean,
     onRefreshIconClick: () -> Unit,
     onSettingsIconClick: () -> Unit,
     onShortcutIconClick: () -> Unit,
     onSettingsSuggestIconClick: () -> Unit,
-    onFloatingActionButtonClick: () -> Unit,
+    onApplyClick: () -> Unit,
 ) {
-    BottomAppBar(
-        actions = {
-            AppSettingsBottomAppBarActions(
-                onRefreshIconClick = onRefreshIconClick,
-                onSettingsIconClick = onSettingsIconClick,
-                onShortcutIconClick = onShortcutIconClick,
-                onSettingsSuggestIconClick = onSettingsSuggestIconClick,
-            )
-        },
-        floatingActionButton = {
-            AppSettingsFloatingActionButton(
-                onClick = onFloatingActionButtonClick,
-            )
-        },
-    )
-}
-
-@Composable
-private fun AppSettingsFloatingActionButton(onClick: () -> Unit) {
-    FloatingActionButton(
-        onClick = onClick,
-        containerColor = BottomAppBarDefaults.bottomAppBarFabColor,
-        elevation = FloatingActionButtonDefaults.bottomAppBarFabElevation(),
+    Box(
+        modifier = modifier
+            .navigationBarsPadding()
+            .padding(horizontal = 16.dp, vertical = 8.dp),
     ) {
-        Icon(
-            imageVector = GetoIcons.ArrowForward,
-            contentDescription = null,
-        )
+        if (stacked) {
+            Column(
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                AppSettingsFloatingActionsCapsule(
+                    hazeState = hazeState,
+                    onRefreshIconClick = onRefreshIconClick,
+                    onSettingsIconClick = onSettingsIconClick,
+                    onShortcutIconClick = onShortcutIconClick,
+                    onSettingsSuggestIconClick = onSettingsSuggestIconClick,
+                )
+                AppSettingsApplyButton(
+                    hazeState = hazeState,
+                    onClick = onApplyClick,
+                )
+            }
+        } else {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                AppSettingsFloatingActionsCapsule(
+                    hazeState = hazeState,
+                    onRefreshIconClick = onRefreshIconClick,
+                    onSettingsIconClick = onSettingsIconClick,
+                    onShortcutIconClick = onShortcutIconClick,
+                    onSettingsSuggestIconClick = onSettingsSuggestIconClick,
+                )
+                AppSettingsApplyButton(
+                    hazeState = hazeState,
+                    onClick = onApplyClick,
+                )
+            }
+        }
     }
 }
 
 @Composable
-private fun AppSettingsBottomAppBarActions(
+private fun AppSettingsFloatingActionsCapsule(
+    modifier: Modifier = Modifier,
+    hazeState: HazeState,
     onRefreshIconClick: () -> Unit,
     onSettingsIconClick: () -> Unit,
     onShortcutIconClick: () -> Unit,
     onSettingsSuggestIconClick: () -> Unit,
 ) {
-    IconButton(onClick = onRefreshIconClick) {
-        Icon(
-            imageVector = GetoIcons.Refresh,
-            contentDescription = null,
-        )
-    }
+    val containerColor = MaterialTheme.colorScheme.surfaceContainer
+    val capsuleStyle = rememberCapsuleHazeStyle(tintColor = containerColor)
+    val rimBrush = rememberCapsuleRimBrush()
 
-    IconButton(onClick = onSettingsIconClick) {
-        Icon(
-            GetoIcons.Settings,
-            contentDescription = null,
-        )
+    HazeCapsuleSurface(
+        modifier = modifier.height(56.dp),
+        hazeState = hazeState,
+        style = capsuleStyle,
+        rimBrush = rimBrush,
+    ) {
+        Row(
+            modifier = Modifier.padding(horizontal = 4.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            IconButton(onClick = onRefreshIconClick) {
+                Icon(GetoIcons.Refresh, contentDescription = stringResource(R.string.revert))
+            }
+            IconButton(onClick = onSettingsIconClick) {
+                Icon(GetoIcons.Settings, contentDescription = stringResource(R.string.add_app_setting))
+            }
+            IconButton(onClick = onShortcutIconClick) {
+                Icon(GetoIcons.Shortcut, contentDescription = stringResource(R.string.add_shortcut))
+            }
+            IconButton(onClick = onSettingsSuggestIconClick) {
+                Icon(GetoIcons.SettingsSuggest, contentDescription = stringResource(R.string.templates))
+            }
+        }
     }
+}
 
-    IconButton(
-        onClick = onShortcutIconClick,
+@Composable
+private fun AppSettingsApplyButton(
+    modifier: Modifier = Modifier,
+    hazeState: HazeState,
+    onClick: () -> Unit,
+) {
+    val containerColor = MaterialTheme.colorScheme.surfaceContainer
+    val playTint = lerp(containerColor, MaterialTheme.colorScheme.primaryContainer, 0.4f)
+    val playStyle = rememberCapsuleHazeStyle(tintColor = playTint)
+    val rimBrush = rememberCapsuleRimBrush()
+
+    HazeCapsuleSurface(
+        modifier = modifier
+            .size(56.dp)
+            .clickable(onClick = onClick, role = Role.Button),
+        hazeState = hazeState,
+        style = playStyle,
+        rimBrush = rimBrush,
     ) {
         Icon(
-            GetoIcons.Shortcut,
-            contentDescription = null,
+            imageVector = GetoIcons.PlayArrow,
+            contentDescription = stringResource(R.string.apply),
+            tint = MaterialTheme.colorScheme.onPrimaryContainer,
         )
     }
+}
 
-    IconButton(
-        onClick = onSettingsSuggestIconClick,
-    ) {
-        Icon(
-            imageVector = GetoIcons.SettingsSuggest,
-            contentDescription = null,
+@Composable
+private fun rememberCapsuleHazeStyle(tintColor: Color): HazeBlurStyle {
+    val containerColor = MaterialTheme.colorScheme.surfaceContainer
+    val tintAlpha = if (containerColor.luminance() >= 0.5f) 0.6f else 0.65f
+    return remember(containerColor, tintColor, tintAlpha) {
+        HazeBlurStyle {
+            blurRadius(24.dp)
+            backgroundColor(containerColor)
+            colorEffects(
+                listOf(HazeColorEffect.tint(tintColor.copy(alpha = tintAlpha))),
+            )
+        }
+    }
+}
+
+@Composable
+private fun rememberCapsuleRimBrush(): Brush {
+    val isLight = MaterialTheme.colorScheme.surfaceContainer.luminance() >= 0.5f
+    return remember(isLight) {
+        Brush.verticalGradient(
+            colors = listOf(
+                Color.White.copy(alpha = if (isLight) 0.75f else 0.22f),
+                Color.White.copy(alpha = if (isLight) 0.2f else 0.06f),
+            ),
         )
+    }
+}
+
+@Composable
+private fun HazeCapsuleSurface(
+    modifier: Modifier = Modifier,
+    hazeState: HazeState,
+    style: HazeBlurStyle,
+    rimBrush: Brush,
+    content: @Composable () -> Unit,
+) {
+    val shape = RoundedCornerShape(50)
+    Box(
+        modifier = modifier
+            .shadow(
+                elevation = 8.dp,
+                shape = shape,
+                clip = false,
+                ambientColor = Color.Black.copy(alpha = 0.12f),
+                spotColor = Color.Black.copy(alpha = 0.12f),
+            )
+            .clip(shape)
+            .hazeBlur(input = HazeInput.Backdrop(hazeState), style = style)
+            .border(1.dp, rimBrush, shape),
+        contentAlignment = Alignment.Center,
+    ) {
+        content()
     }
 }
 
