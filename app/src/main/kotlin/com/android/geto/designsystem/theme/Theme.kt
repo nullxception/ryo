@@ -33,80 +33,80 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import com.android.geto.domain.model.Theme
 
-private val LightGreenColorScheme = lightColorScheme(
-    primary = Color(0xFF4C662B),
+private val LightBlueColorScheme = lightColorScheme(
+    primary = Color(0xFF0061A4),
     onPrimary = Color(0xFFFFFFFF),
-    primaryContainer = Color(0xFFCDEDA3),
-    onPrimaryContainer = Color(0xFF102000),
-    secondary = Color(0xFF586249),
+    primaryContainer = Color(0xFFD1E4FF),
+    onPrimaryContainer = Color(0xFF001D36),
+    secondary = Color(0xFF535F70),
     onSecondary = Color(0xFFFFFFFF),
-    secondaryContainer = Color(0xFFDCE7C8),
-    onSecondaryContainer = Color(0xFF151E0B),
-    tertiary = Color(0xFF386663),
+    secondaryContainer = Color(0xFFD7E3F7),
+    onSecondaryContainer = Color(0xFF101C2B),
+    tertiary = Color(0xFF6B5778),
     onTertiary = Color(0xFFFFFFFF),
-    tertiaryContainer = Color(0xFFBCECE7),
-    onTertiaryContainer = Color(0xFF00201E),
+    tertiaryContainer = Color(0xFFF2DAFF),
+    onTertiaryContainer = Color(0xFF251431),
     error = Color(0xFFBA1A1A),
     onError = Color(0xFFFFFFFF),
     errorContainer = Color(0xFFFFDAD6),
     onErrorContainer = Color(0xFF410002),
-    background = Color(0xFFF9FAEF),
-    onBackground = Color(0xFF1A1C16),
-    surface = Color(0xFFF9FAEF),
-    onSurface = Color(0xFF1A1C16),
-    surfaceVariant = Color(0xFFE1E4D5),
-    onSurfaceVariant = Color(0xFF44483D),
-    outline = Color(0xFF75796C),
-    outlineVariant = Color(0xFFC5C8BA),
+    background = Color(0xFFFDFCFF),
+    onBackground = Color(0xFF1A1C1E),
+    surface = Color(0xFFFDFCFF),
+    onSurface = Color(0xFF1A1C1E),
+    surfaceVariant = Color(0xFFDFE2EB),
+    onSurfaceVariant = Color(0xFF43474E),
+    outline = Color(0xFF73777F),
+    outlineVariant = Color(0xFFC3C7CF),
     scrim = Color(0xFF000000),
-    inverseSurface = Color(0xFF2F312A),
-    inverseOnSurface = Color(0xFFF1F2E6),
-    inversePrimary = Color(0xFFB1D18A),
-    surfaceDim = Color(0xFFDADBD0),
-    surfaceBright = Color(0xFFF9FAEF),
+    inverseSurface = Color(0xFF2F3033),
+    inverseOnSurface = Color(0xFFF1F0F4),
+    inversePrimary = Color(0xFF9ECEFF),
+    surfaceDim = Color(0xFFDAD9DD),
+    surfaceBright = Color(0xFFFDFCFF),
     surfaceContainerLowest = Color(0xFFFFFFFF),
-    surfaceContainerLow = Color(0xFFF3F4E9),
-    surfaceContainer = Color(0xFFEEEFE3),
-    surfaceContainerHigh = Color(0xFFE8E9DE),
-    surfaceContainerHighest = Color(0xFFE2E3D8),
+    surfaceContainerLow = Color(0xFFF4F3F7),
+    surfaceContainer = Color(0xFFEEEED8),
+    surfaceContainerHigh = Color(0xFFE8E8EC),
+    surfaceContainerHighest = Color(0xFFE2E2E6),
 )
 
-private val DarkGreenColorScheme = darkColorScheme(
-    primary = Color(0xFFB1D18A),
-    onPrimary = Color(0xFF1F3701),
-    primaryContainer = Color(0xFF354E16),
-    onPrimaryContainer = Color(0xFFCDEDA3),
-    secondary = Color(0xFFBFCBAD),
-    onSecondary = Color(0xFF2A331E),
-    secondaryContainer = Color(0xFF404A33),
-    onSecondaryContainer = Color(0xFFDCE7C8),
-    tertiary = Color(0xFFA0D0CB),
-    onTertiary = Color(0xFF003735),
-    tertiaryContainer = Color(0xFF1F4E4B),
-    onTertiaryContainer = Color(0xFFBCECE7),
+private val DarkBlueColorScheme = darkColorScheme(
+    primary = Color(0xFF9ECEFF),
+    onPrimary = Color(0xFF00325B),
+    primaryContainer = Color(0xFF00497D),
+    onPrimaryContainer = Color(0xFFD1E4FF),
+    secondary = Color(0xFFBBC7DB),
+    onSecondary = Color(0xFF253140),
+    secondaryContainer = Color(0xFF3B4858),
+    onSecondaryContainer = Color(0xFFD7E3F7),
+    tertiary = Color(0xFFD7BEE4),
+    onTertiary = Color(0xFF3B2948),
+    tertiaryContainer = Color(0xFF523F5F),
+    onTertiaryContainer = Color(0xFFF2DAFF),
     error = Color(0xFFFFB4AB),
     onError = Color(0xFF690005),
     errorContainer = Color(0xFF93000A),
     onErrorContainer = Color(0xFFFFDAD6),
-    background = Color(0xFF12140E),
-    onBackground = Color(0xFFE2E3D8),
-    surface = Color(0xFF12140E),
-    onSurface = Color(0xFFE2E3D8),
-    surfaceVariant = Color(0xFF44483D),
-    onSurfaceVariant = Color(0xFFC5C8BA),
-    outline = Color(0xFF8F9285),
-    outlineVariant = Color(0xFF44483D),
+    background = Color(0xFF1A1C1E),
+    onBackground = Color(0xFFE2E2E6),
+    surface = Color(0xFF1A1C1E),
+    onSurface = Color(0xFFE2E2E6),
+    surfaceVariant = Color(0xFF43474E),
+    onSurfaceVariant = Color(0xFFC3C7CF),
+    outline = Color(0xFF8D9199),
+    outlineVariant = Color(0xFF43474E),
     scrim = Color(0xFF000000),
-    inverseSurface = Color(0xFFE2E3D8),
-    inverseOnSurface = Color(0xFF2F312A),
-    inversePrimary = Color(0xFF4C662B),
-    surfaceDim = Color(0xFF12140E),
-    surfaceBright = Color(0xFF383A32),
-    surfaceContainerLowest = Color(0xFF0C0F09),
-    surfaceContainerLow = Color(0xFF1A1C16),
-    surfaceContainer = Color(0xFF1E201A),
-    surfaceContainerHigh = Color(0xFF282B24),
-    surfaceContainerHighest = Color(0xFF33362E),
+    inverseSurface = Color(0xFFE2E2E6),
+    inverseOnSurface = Color(0xFF1A1C1E),
+    inversePrimary = Color(0xFF0061A4),
+    surfaceDim = Color(0xFF1A1C1E),
+    surfaceBright = Color(0xFF42474E),
+    surfaceContainerLowest = Color(0xFF141618),
+    surfaceContainerLow = Color(0xFF1A1C1E),
+    surfaceContainer = Color(0xFF1E2022),
+    surfaceContainerHigh = Color(0xFF282A2D),
+    surfaceContainerHighest = Color(0xFF333538),
 )
 
 @Composable
@@ -120,7 +120,7 @@ fun GetoTheme(
             theme = theme,
         )
     } else {
-        getGreenColorScheme(
+        getBlueColorScheme(
             theme = theme,
         )
     }
@@ -137,17 +137,17 @@ fun GetoTheme(
 fun supportsDynamicTheming() = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
 
 @Composable
-private fun getGreenColorScheme(theme: Theme): ColorScheme = when (theme) {
+private fun getBlueColorScheme(theme: Theme): ColorScheme = when (theme) {
     Theme.FOLLOW_SYSTEM -> {
-        if (isSystemInDarkTheme()) DarkGreenColorScheme else LightGreenColorScheme
+        if (isSystemInDarkTheme()) DarkBlueColorScheme else LightBlueColorScheme
     }
 
     Theme.LIGHT -> {
-        LightGreenColorScheme
+        LightBlueColorScheme
     }
 
     Theme.DARK -> {
-        DarkGreenColorScheme
+        DarkBlueColorScheme
     }
 }
 
