@@ -30,10 +30,15 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyItemScope
 import androidx.compose.foundation.lazy.items
@@ -48,13 +53,16 @@ import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.FloatingActionButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LargeTopAppBar
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.material3.TopAppBarDefaults.enterAlwaysScrollBehavior
+import androidx.compose.material3.TopAppBarScrollBehavior
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -63,6 +71,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -93,6 +105,12 @@ import com.android.geto.platform.notificationmanager.AndroidNotificationManagerW
 import com.android.geto.platform.notificationmanager.AndroidNotificationManagerWrapper.Companion.NOTIFICATION_EXTRA_NOTIFICATION_ID
 import com.android.geto.ui.local.LocalLauncherApps
 import com.android.geto.ui.local.LocalNotificationManager
+import dev.chrisbanes.haze.HazeInput
+import dev.chrisbanes.haze.blur.HazeBlurStyle
+import dev.chrisbanes.haze.blur.HazeColorEffect
+import dev.chrisbanes.haze.blur.hazeBlur
+import dev.chrisbanes.haze.hazeSource
+import dev.chrisbanes.haze.rememberHazeState
 import kotlinx.coroutines.FlowPreview
 
 @Composable
@@ -155,6 +173,7 @@ internal fun AppSettingsRoute(
 }
 
 @VisibleForTesting
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun AppSettingsScreen(
     modifier: Modifier = Modifier,
@@ -202,6 +221,29 @@ internal fun AppSettingsScreen(
 
     val snackbarHostState = remember { SnackbarHostState() }
 
+    val topAppBarScrollBehavior = enterAlwaysScrollBehavior()
+    val hazeState = rememberHazeState()
+    val surfaceColor = MaterialTheme.colorScheme.surface
+    val surfaceContainerColor = MaterialTheme.colorScheme.surfaceContainer
+    val hazeStyle = remember(surfaceColor, surfaceContainerColor) {
+        HazeBlurStyle {
+            val containerColor = lerp(
+                surfaceColor,
+                surfaceContainerColor,
+                topAppBarScrollBehavior.state.collapsedFraction,
+            )
+            blurRadius(24.dp)
+            backgroundColor(containerColor)
+            colorEffects(
+                listOf(HazeColorEffect.tint(containerColor.copy(alpha = if (containerColor.luminance() >= 0.5f) 0.6f else 0.65f))),
+            )
+        }
+    }
+    val hazeBlurModifier = Modifier.hazeBlur(input = HazeInput.Backdrop(hazeState), style = hazeStyle)
+    val topContentPadding = WindowInsets.statusBars.asPaddingValues().calculateTopPadding() +
+        TopAppBarDefaults.LargeAppBarExpandedHeight
+    val bottomContentPadding = 80.dp + WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
+
     AppSettingsLaunchedEffects(
         appSettingsRouteData = appSettingsRouteData,
         snackbarHostState = snackbarHostState,
@@ -224,9 +266,13 @@ internal fun AppSettingsScreen(
     )
 
     Scaffold(
+        modifier = modifier.nestedScroll(topAppBarScrollBehavior.nestedScrollConnection),
+        contentWindowInsets = WindowInsets(0, 0, 0, 0),
         topBar = {
             AppSettingsTopAppBar(
+                modifier = hazeBlurModifier,
                 title = appSettingsRouteData.activityLabel,
+                scrollBehavior = topAppBarScrollBehavior,
                 onNavigationIconClick = onNavigationIconClick,
             )
         },
@@ -248,27 +294,37 @@ internal fun AppSettingsScreen(
         },
     ) { innerPadding ->
         Box(
-            modifier = modifier
+            modifier = Modifier
                 .fillMaxSize()
-                .padding(innerPadding),
+                .consumeWindowInsets(innerPadding)
+                .hazeSource(hazeState),
         ) {
-            when (appSettingsUiState) {
-                AppSettingsUiState.Loading -> {
-                    CircularProgressIndicator(modifier = Modifier.align(Alignment.Center))
-                }
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(
+                        top = topContentPadding,
+                        bottom = bottomContentPadding,
+                    ),
+            ) {
+                when (appSettingsUiState) {
+                    AppSettingsUiState.Loading -> {
+                        CircularProgressIndicator(modifier = Modifier.align(Alignment.Center))
+                    }
 
-                is AppSettingsUiState.Success -> {
-                    if (appSettingsUiState.appSettings.isNotEmpty()) {
-                        Success(
-                            appSettingsUiState = appSettingsUiState,
-                            onCheckAppSetting = onCheckAppSetting,
-                            onDeleteAppSettingsItem = onDeleteAppSetting,
-                        )
-                    } else {
-                        Empty(
-                            title = stringResource(R.string.no_settings_found),
-                            subtitle = stringResource(R.string.add_your_first_settings),
-                        )
+                    is AppSettingsUiState.Success -> {
+                        if (appSettingsUiState.appSettings.isNotEmpty()) {
+                            Success(
+                                appSettingsUiState = appSettingsUiState,
+                                onCheckAppSetting = onCheckAppSetting,
+                                onDeleteAppSettingsItem = onDeleteAppSetting,
+                            )
+                        } else {
+                            Empty(
+                                title = stringResource(R.string.no_settings_found),
+                                subtitle = stringResource(R.string.add_your_first_settings),
+                            )
+                        }
                     }
                 }
             }
@@ -562,9 +618,10 @@ private fun AppSettingsLaunchedEffects(
 private fun AppSettingsTopAppBar(
     modifier: Modifier = Modifier,
     title: String,
+    scrollBehavior: TopAppBarScrollBehavior,
     onNavigationIconClick: () -> Unit,
 ) {
-    TopAppBar(
+    LargeTopAppBar(
         modifier = modifier,
         title = {
             Text(text = title, maxLines = 1)
@@ -577,6 +634,8 @@ private fun AppSettingsTopAppBar(
                 )
             }
         },
+        colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent, scrolledContainerColor = Color.Transparent),
+        scrollBehavior = scrollBehavior,
     )
 }
 
