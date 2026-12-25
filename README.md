@@ -1,6 +1,6 @@
 <div align = "center">
 
-<img width="100" src="app/src/main/ic_launcher-playstore.png" alt="Geto" align="center">
+<img width="100" src="app/src/main/ic_launcher-playstore.png" alt="Ryo" align="center">
 
 # Ryo
 
@@ -22,7 +22,7 @@ that when you modify your settings through its Shared Preferences, you won't los
 once the Developer Options is modified. So basically, you have to grant this app
 with `android.permission.WRITE_SECURE_SETTINGS` in order for it to modify your Settings values.
 
-> [!IMPORTANT]  
+> [!IMPORTANT]
 > Watch the tutorial on [YouTube](https://youtu.be/CJrJyHpVVRM?si=ACrEC0hcPed53RAj)
 
 # Screenshots
@@ -35,8 +35,6 @@ with `android.permission.WRITE_SECURE_SETTINGS` in order for it to modify your S
 [<img src="fastlane/metadata/android/en-US/images/phoneScreenshots/4.jpg" width=19% alt="4">](fastlane/metadata/android/en-US/images/phoneScreenshots/4.jpg)
 [<img src="fastlane/metadata/android/en-US/images/phoneScreenshots/5.jpg" width=19% alt="5">](fastlane/metadata/android/en-US/images/phoneScreenshots/5.jpg)
 [<img src="fastlane/metadata/android/en-US/images/phoneScreenshots/6.jpg" width=19% alt="6">](fastlane/metadata/android/en-US/images/phoneScreenshots/6.jpg)
-[<img src="fastlane/metadata/android/en-US/images/phoneScreenshots/7.jpg" width=19% alt="6">](fastlane/metadata/android/en-US/images/phoneScreenshots/7.jpg)
-[<img src="fastlane/metadata/android/en-US/images/phoneScreenshots/8.jpg" width=19% alt="6">](fastlane/metadata/android/en-US/images/phoneScreenshots/8.jpg)
 </div>
 
 # License
