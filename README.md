@@ -6,9 +6,15 @@
 
 Apply device settings to your apps
 
-![GitHub Release](https://img.shields.io/github/v/release/nullxception/ryo?style=for-the-badge)
-![GitHub License](https://img.shields.io/github/license/nullxception/ryo?style=for-the-badge)
-![GitHub Downloads (all assets, all releases)](https://img.shields.io/github/downloads/nullxception/ryo/total?style=for-the-badge)
+<a href="https://github.com/nullxception/ryo/releases/latest">
+    <img alt="GitHub Release" src="https://img.shields.io/github/v/release/nullxception/ryo?style=for-the-badge">
+</a>
+<a href="https://github.com/nullxception/ryo/blob/main/LICENSE">
+    <img alt="GitHub License" src="https://img.shields.io/github/license/nullxception/ryo?style=for-the-badge">
+</a>
+<a href="https://github.com/nullxception/ryo/releases">
+    <img alt="GitHub Downloads (all assets, all releases)" src="https://img.shields.io/github/downloads/nullxception/ryo/total?style=for-the-badge">
+</a>
 
 </div>
 
