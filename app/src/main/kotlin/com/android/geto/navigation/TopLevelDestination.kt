@@ -17,9 +17,11 @@
  */
 package com.android.geto.navigation
 
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Apps
+import androidx.compose.material.icons.filled.Settings
 import androidx.compose.ui.graphics.vector.ImageVector
 import com.android.geto.R
-import com.android.geto.designsystem.icon.GetoIcons
 import com.android.geto.feature.apps.navigation.AppsRouteData
 import com.android.geto.feature.home.navigation.HomeDestination
 import com.android.geto.feature.settings.navigation.SettingsRouteData
@@ -33,13 +35,13 @@ enum class TopLevelDestination(
 ) : HomeDestination {
     APPS(
         label = R.string.apps,
-        icon = GetoIcons.Apps,
+        icon = Icons.Default.Apps,
         contentDescription = R.string.apps,
         route = AppsRouteData::class,
     ),
     SETTINGS(
         label = R.string.settings,
-        icon = GetoIcons.Settings,
+        icon = Icons.Default.Settings,
         contentDescription = R.string.settings,
         route = SettingsRouteData::class,
     ),

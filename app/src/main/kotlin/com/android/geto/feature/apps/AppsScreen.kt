@@ -47,7 +47,9 @@ import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Backspace
+import androidx.compose.material.icons.automirrored.filled.Sort
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -86,7 +88,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil.compose.AsyncImage
 import com.android.geto.R
 import com.android.geto.designsystem.component.WriteSecureSettingsWarning
-import com.android.geto.designsystem.icon.GetoIcons
 import com.android.geto.domain.model.LauncherAppsActivityInfo
 import com.android.geto.domain.model.LauncherAppsActivityInfoData
 import com.android.geto.domain.model.SortLauncherAppsActivityInfo
@@ -256,7 +257,7 @@ private fun Success(
                                     focusedPlaceholderColor = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
                                     unfocusedPlaceholderColor = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
                                 ),
-                                leadingIcon = { Icon(GetoIcons.Search, contentDescription = null) },
+                                leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
                                 trailingIcon = {
                                     if (textFieldState.text.isNotEmpty()) {
                                         IconButton(onClick = { textFieldState.edit { replace(0, length, "") } }) {
@@ -274,7 +275,7 @@ private fun Success(
                                 textFieldState.edit { replace(0, length, "") }
                             }) { Icon(Icons.Default.Close, contentDescription = stringResource(R.string.close_search)) }
                             IconButton(onClick = { showSortLauncherAppsActivityInfoDialog = true }) {
-                                Icon(GetoIcons.Sort, contentDescription = stringResource(R.string.sort))
+                                Icon(Icons.AutoMirrored.Filled.Sort, contentDescription = stringResource(R.string.sort))
                             }
                         },
                     )
@@ -284,10 +285,10 @@ private fun Success(
                         title = { Text(stringResource(R.string.apps)) },
                         actions = {
                             IconButton(onClick = { searching = true }) {
-                                Icon(GetoIcons.Search, contentDescription = stringResource(R.string.search))
+                                Icon(Icons.Default.Search, contentDescription = stringResource(R.string.search))
                             }
                             IconButton(onClick = { showSortLauncherAppsActivityInfoDialog = true }) {
-                                Icon(GetoIcons.Sort, contentDescription = stringResource(R.string.sort))
+                                Icon(Icons.AutoMirrored.Filled.Sort, contentDescription = stringResource(R.string.sort))
                             }
                         },
                         colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent, scrolledContainerColor = Color.Transparent),

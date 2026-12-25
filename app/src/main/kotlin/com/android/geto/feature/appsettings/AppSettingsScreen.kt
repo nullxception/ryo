@@ -49,7 +49,14 @@ import androidx.compose.foundation.lazy.LazyItemScope
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Android
+import androidx.compose.material.icons.filled.AppShortcut
 import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.filled.SettingsSuggest
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -88,7 +95,6 @@ import androidx.core.app.NotificationCompat
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.android.geto.R
-import com.android.geto.designsystem.icon.GetoIcons
 import com.android.geto.domain.model.AddAppSettingResult
 import com.android.geto.domain.model.AppSetting
 import com.android.geto.domain.model.AppSettingTemplate
@@ -648,7 +654,7 @@ private fun AppSettingsTopAppBar(
         navigationIcon = {
             IconButton(onClick = onNavigationIconClick) {
                 Icon(
-                    imageVector = GetoIcons.Back,
+                    imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                     contentDescription = null,
                 )
             }
@@ -737,16 +743,16 @@ private fun AppSettingsFloatingActionsCapsule(
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             IconButton(onClick = onRefreshIconClick) {
-                Icon(GetoIcons.Refresh, contentDescription = stringResource(R.string.revert))
+                Icon(Icons.Default.Refresh, contentDescription = stringResource(R.string.revert))
             }
             IconButton(onClick = onSettingsIconClick) {
-                Icon(GetoIcons.Settings, contentDescription = stringResource(R.string.add_app_setting))
+                Icon(Icons.Default.Settings, contentDescription = stringResource(R.string.add_app_setting))
             }
             IconButton(onClick = onShortcutIconClick) {
-                Icon(GetoIcons.Shortcut, contentDescription = stringResource(R.string.add_shortcut))
+                Icon(Icons.Default.AppShortcut, contentDescription = stringResource(R.string.add_shortcut))
             }
             IconButton(onClick = onSettingsSuggestIconClick) {
-                Icon(GetoIcons.SettingsSuggest, contentDescription = stringResource(R.string.templates))
+                Icon(Icons.Default.SettingsSuggest, contentDescription = stringResource(R.string.templates))
             }
         }
     }
@@ -772,7 +778,7 @@ private fun AppSettingsApplyButton(
         rimBrush = rimBrush,
     ) {
         Icon(
-            imageVector = GetoIcons.PlayArrow,
+            imageVector = Icons.Default.PlayArrow,
             contentDescription = stringResource(R.string.apply),
             tint = MaterialTheme.colorScheme.onPrimaryContainer,
         )
@@ -848,7 +854,7 @@ private fun Empty(
     ) {
         Icon(
             modifier = Modifier.size(100.dp),
-            imageVector = GetoIcons.Android,
+            imageVector = Icons.Default.Android,
             contentDescription = null,
         )
 

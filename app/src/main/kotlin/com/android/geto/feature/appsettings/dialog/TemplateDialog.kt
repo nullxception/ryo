@@ -25,6 +25,8 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -36,7 +38,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.android.geto.R
 import com.android.geto.designsystem.component.DialogContainer
-import com.android.geto.designsystem.icon.GetoIcons
 import com.android.geto.domain.model.AppSetting
 import com.android.geto.domain.model.AppSettingTemplate
 import com.android.geto.feature.appsettings.getSettingTypeTitle
@@ -129,7 +130,7 @@ private fun AppSettingTemplateItem(
             },
         ) {
             Icon(
-                imageVector = GetoIcons.Add,
+                imageVector = Icons.Default.Add,
                 contentDescription = null,
             )
         }
