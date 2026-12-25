@@ -21,6 +21,9 @@ package com.android.geto.platform.broadcastreceiver
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
+import android.widget.Toast
+import com.android.geto.R
+import com.android.geto.domain.model.AppSettingsResult
 import com.android.geto.domain.platform.NotificationManagerWrapper
 import com.android.geto.domain.platform.NotificationManagerWrapper.Companion.NOTIFICATION_EXTRA_COMPONENT_NAME
 import com.android.geto.domain.platform.NotificationManagerWrapper.Companion.NOTIFICATION_EXTRA_NOTIFICATION_ID
@@ -30,6 +33,7 @@ import javax.inject.Inject
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 @AndroidEntryPoint
 class RevertSettingsBroadcastReceiver @Inject constructor() : BroadcastReceiver() {
@@ -41,6 +45,7 @@ class RevertSettingsBroadcastReceiver @Inject constructor() : BroadcastReceiver(
     lateinit var notificationManagerWrapper: NotificationManagerWrapper
 
     override fun onReceive(context: Context?, intent: Intent?) {
+        val nonNullContext = context ?: return
         val componentName = intent?.extras?.getString(NOTIFICATION_EXTRA_COMPONENT_NAME) ?: return
 
         val notificationId = intent.extras?.getInt(NOTIFICATION_EXTRA_NOTIFICATION_ID) ?: return
@@ -49,9 +54,23 @@ class RevertSettingsBroadcastReceiver @Inject constructor() : BroadcastReceiver(
 
         CoroutineScope(Dispatchers.Default).launch {
             try {
-                appSettingsUseCase.revert(componentName = componentName)
+                val result = appSettingsUseCase.revert(componentName = componentName)
 
-                notificationManagerWrapper.cancel(notificationId)
+                withContext(Dispatchers.Main) {
+                    val messageResId = when (result) {
+                        AppSettingsResult.Success -> R.string.revert_success
+                        AppSettingsResult.Failure -> R.string.revert_failure
+                        AppSettingsResult.NoPermission -> R.string.no_permission
+                        AppSettingsResult.InvalidValues -> R.string.settings_has_invalid_values
+                        AppSettingsResult.EmptyAppSettings -> R.string.empty_app_settings_list
+                        AppSettingsResult.DisabledAppSettings -> R.string.app_settings_disabled
+                    }
+                    Toast.makeText(nonNullContext, messageResId, Toast.LENGTH_SHORT).show()
+                }
+
+                if (result == AppSettingsResult.Success) {
+                    notificationManagerWrapper.cancel(notificationId)
+                }
             } finally {
                 pendingResult.finish()
             }
