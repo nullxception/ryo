@@ -183,7 +183,7 @@ class AppSettingsViewModel @Inject constructor(
 
             _events.send(
                 AppSettingsEvent.ShowMessage(
-                    if (supported) R.string.supported_launcher else R.string.unsupported_launcher,
+                    if (supported) R.string.shortcut_added else R.string.unsupported_launcher,
                 ),
             )
         }

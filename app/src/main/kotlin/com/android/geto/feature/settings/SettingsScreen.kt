@@ -32,7 +32,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.LargeTopAppBar
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -83,7 +82,6 @@ internal fun SettingsRoute(
 }
 
 @VisibleForTesting
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun SettingsScreen(
     modifier: Modifier = Modifier,
@@ -156,13 +154,6 @@ private fun Success(
     }
 
     Column(modifier = modifier.fillMaxSize()) {
-        DynamicThemeSetting(
-            dynamicTheme = userData.dynamicTheme,
-            onUpdateDynamicTheme = onUpdateDynamicTheme,
-        )
-
-        Spacer(modifier = Modifier.height(8.dp))
-
         SettingsColumn(
             title = stringResource(R.string.theme),
             subtitle = userData.theme.getTitle(),
@@ -171,7 +162,27 @@ private fun Success(
             },
         )
 
-        Spacer(modifier = Modifier.height(8.dp))
+        if (supportsDynamicTheming()) {
+            Row(
+                modifier = modifier
+                    .clickable {
+                        onUpdateDynamicTheme(!userData.dynamicTheme)
+                    }
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp, vertical = 10.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    text = stringResource(R.string.dynamic_color),
+                    style = MaterialTheme.typography.bodyLarge,
+                    modifier = Modifier.weight(1f)
+                )
+                Switch(
+                    checked = userData.dynamicTheme,
+                    onCheckedChange = onUpdateDynamicTheme,
+                )
+            }
+        }
 
         Text(
             text = stringResource(R.string.debugging),
@@ -215,44 +226,6 @@ private fun Success(
                 showThemeDialog = false
             },
         )
-    }
-}
-
-@Composable
-private fun DynamicThemeSetting(
-    modifier: Modifier = Modifier,
-    dynamicTheme: Boolean,
-    onUpdateDynamicTheme: (Boolean) -> Unit,
-) {
-    if (supportsDynamicTheming()) {
-        Row(
-            modifier = modifier
-                .clickable {
-                    onUpdateDynamicTheme(!dynamicTheme)
-                }
-                .fillMaxWidth()
-                .padding(horizontal = 16.dp, vertical = 10.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    text = stringResource(R.string.dynamic_theme),
-                    style = MaterialTheme.typography.bodyLarge,
-                )
-
-                Spacer(modifier = Modifier.height(4.dp))
-
-                Text(
-                    text = stringResource(R.string.available_on_android_12),
-                    style = MaterialTheme.typography.bodySmall,
-                )
-            }
-
-            Switch(
-                checked = dynamicTheme,
-                onCheckedChange = onUpdateDynamicTheme,
-            )
-        }
     }
 }
 
