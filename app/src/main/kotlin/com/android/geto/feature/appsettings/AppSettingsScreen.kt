@@ -736,12 +736,9 @@ private fun getNotification(
 
         setContentTitle(contentTitle)
         setContentText(contentText)
+        setContentIntent(revertPendingIntent)
+        setAutoCancel(true)
         setPriority(NotificationCompat.PRIORITY_DEFAULT)
-        addAction(
-            com.android.geto.R.drawable.baseline_settings_24,
-            context.getString(com.android.geto.R.string.revert),
-            revertPendingIntent,
-        )
     }.build()
 }
 
