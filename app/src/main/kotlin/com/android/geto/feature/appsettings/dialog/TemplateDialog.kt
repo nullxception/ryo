@@ -1,6 +1,7 @@
 /*
  *
  *   Copyright 2023 Einstein Blanco
+ *   Copyright 2026 Chaldealabs
  *
  *   Licensed under the GNU General Public License v3.0 (the "License");
  *   you may not use this file except in compliance with the License.
@@ -27,6 +28,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -59,11 +61,27 @@ internal fun TemplateDialog(
                 .fillMaxWidth()
                 .padding(10.dp),
         ) {
-            Text(
-                modifier = Modifier.padding(10.dp),
-                text = stringResource(id = R.string.templates),
-                style = MaterialTheme.typography.titleLarge,
-            )
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 10.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    modifier = Modifier
+                        .weight(1f)
+                        .padding(vertical = 10.dp),
+                    text = stringResource(id = R.string.templates),
+                    style = MaterialTheme.typography.titleLarge,
+                )
+
+                IconButton(onClick = onDismissRequest) {
+                    Icon(
+                        imageVector = Icons.Default.Close,
+                        contentDescription = stringResource(R.string.close),
+                    )
+                }
+            }
 
             LazyColumn(modifier = Modifier.fillMaxWidth()) {
                 items(appSettingTemplates) { appSettingTemplate ->
@@ -71,7 +89,6 @@ internal fun TemplateDialog(
                         appSettingTemplate = appSettingTemplate,
                         componentName = componentName,
                         onAddAppSetting = onAddAppSetting,
-                        onDismissRequest = onDismissRequest,
                     )
                 }
             }
@@ -85,7 +102,6 @@ private fun AppSettingTemplateItem(
     appSettingTemplate: AppSettingTemplate,
     componentName: String,
     onAddAppSetting: (AppSetting) -> Unit,
-    onDismissRequest: () -> Unit,
 ) {
     Row(
         modifier = modifier.padding(10.dp),
@@ -125,13 +141,11 @@ private fun AppSettingTemplateItem(
                         valueOnRevert = appSettingTemplate.valueOnRevert,
                     ),
                 )
-
-                onDismissRequest()
             },
         ) {
             Icon(
                 imageVector = Icons.Default.Add,
-                contentDescription = null,
+                contentDescription = stringResource(R.string.add_app_setting),
             )
         }
     }
