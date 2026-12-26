@@ -85,8 +85,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import coil.compose.AsyncImage
 import com.android.geto.R
+import com.android.geto.designsystem.component.AppIcon
 import com.android.geto.designsystem.component.WriteSecureSettingsWarning
 import com.android.geto.domain.model.LauncherAppsActivityInfo
 import com.android.geto.domain.model.LauncherAppsActivityInfoData
@@ -404,10 +404,9 @@ private fun AppItem(
             )
         },
         leadingContent = {
-            AsyncImage(
+            AppIcon(
                 modifier = Modifier.size(50.dp),
-                model = activityIcon,
-                contentDescription = null,
+                icon = activityIcon,
             )
         },
     ) {

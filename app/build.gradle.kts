@@ -86,8 +86,13 @@ android {
     buildFeatures.compose = true
 
     packaging {
-        jniLibs.keepDebugSymbols.add("**/*.so")
         resources.excludes += "/META-INF/{AL2.0,LGPL2.1}"
+        resources.excludes += "/META-INF/**/LICENSE.txt"
+        resources.excludes += "/DebugProbesKt.bin"
+    }
+
+    androidResources {
+        localeFilters += "en"
     }
 }
 
@@ -137,7 +142,6 @@ dependencies {
     implementation(libs.haze.blur)
     implementation(libs.androidx.compose.runtime)
     implementation(libs.androidx.compose.ui.tooling.preview)
-    implementation(libs.coil.kt.compose)
     implementation(libs.androidx.datastore.preferences)
     implementation(libs.hilt.android)
     implementation(libs.javax.inject)

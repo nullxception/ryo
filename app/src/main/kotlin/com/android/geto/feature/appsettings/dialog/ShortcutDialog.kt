@@ -42,8 +42,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
-import coil.compose.AsyncImage
 import com.android.geto.R
+import com.android.geto.designsystem.component.AppIcon
 import com.android.geto.designsystem.component.DialogContainer
 import com.android.geto.domain.model.GetoShortcutInfoCompat
 
@@ -84,12 +84,11 @@ internal fun RequestPinShortcutDialog(
 
             Spacer(modifier = Modifier.height(10.dp))
 
-            AsyncImage(
+            AppIcon(
                 modifier = modifier
                     .size(50.dp)
                     .align(Alignment.CenterHorizontally),
-                model = icon,
-                contentDescription = null,
+                icon = icon,
             )
 
             Spacer(modifier = Modifier.height(10.dp))
@@ -168,12 +167,11 @@ internal fun UpdatePinShortcutDialog(
 
             Spacer(modifier = Modifier.height(10.dp))
 
-            AsyncImage(
+            AppIcon(
                 modifier = Modifier
                     .size(50.dp)
                     .align(Alignment.CenterHorizontally),
-                model = icon,
-                contentDescription = null,
+                icon = icon,
             )
 
             Spacer(modifier = Modifier.height(10.dp))
