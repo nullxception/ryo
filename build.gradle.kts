@@ -16,32 +16,3 @@
  *   limitations under the License.
  *
  */
-
-plugins {
-    alias(libs.plugins.spotless)
-}
-
-val ktlintVersion = "1.8.0"
-
-val editorConfigOverrides =
-    mapOf(
-        "ktlint_code_style" to "android_studio",
-        "ktlint_standard_backing-property-naming" to "disabled",
-        "ktlint_standard_function-naming" to "disabled",
-        "ktlint_standard_max-line-length" to "disabled",
-        "ktlint_standard_trailing-comma-on-call-site" to "disabled",
-        "ktlint_standard_trailing-comma-on-declaration-site" to "disabled",
-    )
-
-spotless {
-    kotlin {
-        target("**/*.kt")
-        targetExclude("**/build/**")
-        ktlint(ktlintVersion).editorConfigOverride(editorConfigOverrides)
-    }
-    kotlinGradle {
-        target("**/*.gradle.kts")
-        targetExclude("**/build/**")
-        ktlint(ktlintVersion).editorConfigOverride(editorConfigOverrides)
-    }
-}

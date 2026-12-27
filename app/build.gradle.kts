@@ -17,9 +17,9 @@
  *
  */
 
+import java.util.Properties
 import org.jetbrains.kotlin.compose.compiler.gradle.ComposeCompilerGradlePluginExtension
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
-import java.util.Properties
 
 plugins {
     alias(libs.plugins.android.application)
@@ -27,7 +27,19 @@ plugins {
     alias(libs.plugins.hilt)
     alias(libs.plugins.kotlin.serialization)
     alias(libs.plugins.ksp)
+    alias(libs.plugins.ktrs.ktlint)
     alias(libs.plugins.room)
+}
+
+ktlint {
+    version.set("1.8.0")
+    kotlinScriptAdditionalPaths {
+        include(
+            rootProject.fileTree(rootProject.projectDir) {
+                include("*.kts")
+            },
+        )
+    }
 }
 
 android {

@@ -1,5 +1,5 @@
 # https://editorconfig.org/
-# Used by ktlint via Spotless and by IDEs
+# Used by ktlint and by IDEs
 
 root = true
 
