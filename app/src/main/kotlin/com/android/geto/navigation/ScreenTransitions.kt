@@ -19,12 +19,9 @@ package com.android.geto.navigation
 
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
+import androidx.compose.animation.core.EaseInOutCubic
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.scaleIn
-import androidx.compose.animation.scaleOut
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.navigation.NavDestination
@@ -53,21 +50,11 @@ internal fun isForwardTransition(
 }
 
 internal fun enterSlideTransition(forward: Boolean): EnterTransition = slideInHorizontally(
-    initialOffsetX = { if (forward) it else -it / 2 },
-    animationSpec = tween(300, easing = FastOutSlowInEasing),
-) +
-    fadeIn(animationSpec = tween(300)) +
-    scaleIn(
-        initialScale = 0.8f,
-        animationSpec = tween(300, easing = FastOutSlowInEasing),
-    )
+    initialOffsetX = { if (forward) it else -it },
+    animationSpec = tween(300, easing = if (forward) FastOutSlowInEasing else EaseInOutCubic),
+)
 
 internal fun exitSlideTransition(forward: Boolean): ExitTransition = slideOutHorizontally(
-    targetOffsetX = { if (forward) -it / 2 else it },
-    animationSpec = tween(300, easing = FastOutSlowInEasing),
-) +
-    fadeOut(animationSpec = tween(300)) +
-    scaleOut(
-        targetScale = 0.8f,
-        animationSpec = tween(300, easing = FastOutSlowInEasing),
-    )
+    targetOffsetX = { if (forward) -it else it },
+    animationSpec = tween(300, easing = if (forward) FastOutSlowInEasing else EaseInOutCubic),
+)
