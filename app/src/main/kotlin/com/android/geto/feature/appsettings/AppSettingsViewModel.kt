@@ -18,6 +18,7 @@
  */
 package com.android.geto.feature.appsettings
 
+import android.graphics.Bitmap
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -170,7 +171,7 @@ class AppSettingsViewModel @Inject constructor(
         }
     }
 
-    fun requestPinShortcut(icon: ByteArray?, shortLabel: String, longLabel: String) {
+    fun requestPinShortcut(icon: Bitmap?, shortLabel: String, longLabel: String) {
         viewModelScope.launch {
             val supported = shortcutManagerCompatWrapper.isRequestPinShortcutSupported() &&
                 shortcutManagerCompatWrapper.requestPinShortcut(
@@ -189,7 +190,7 @@ class AppSettingsViewModel @Inject constructor(
         }
     }
 
-    fun updatePinShortcut(icon: ByteArray?, shortLabel: String, longLabel: String) {
+    fun updatePinShortcut(icon: Bitmap?, shortLabel: String, longLabel: String) {
         viewModelScope.launch {
             if (!shortcutManagerCompatWrapper.isRequestPinShortcutSupported()) {
                 _events.send(AppSettingsEvent.ShowMessage(R.string.unsupported_launcher))

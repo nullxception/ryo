@@ -17,6 +17,7 @@
  */
 package com.android.geto.feature.appsettings.dialog
 
+import android.graphics.Bitmap
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -50,11 +51,11 @@ import com.android.geto.domain.model.GetoShortcutInfoCompat
 @Composable
 internal fun RequestPinShortcutDialog(
     modifier: Modifier = Modifier,
-    icon: ByteArray?,
+    icon: Bitmap?,
     initialLabel: String = "",
     onDismissRequest: () -> Unit,
     onRequestPinShortcut: (
-        icon: ByteArray?,
+        icon: Bitmap?,
         shortLabel: String,
         longLabel: String,
     ) -> Unit,
@@ -133,11 +134,11 @@ internal fun RequestPinShortcutDialog(
 @Composable
 internal fun UpdatePinShortcutDialog(
     modifier: Modifier = Modifier,
-    icon: ByteArray?,
+    icon: Bitmap?,
     getoShortcutInfoCompat: GetoShortcutInfoCompat,
     onDismissRequest: () -> Unit,
     onUpdatePinShortcut: (
-        icon: ByteArray?,
+        icon: Bitmap?,
         shortLabel: String,
         longLabel: String,
     ) -> Unit,

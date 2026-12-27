@@ -19,7 +19,7 @@
 package com.android.geto.domain.model
 
 data class LauncherAppsActivityInfoData(
-    val launcherAppsActivityInfos: List<LauncherAppsActivityInfo>,
-    val configuredComponentNames: Set<String>,
+    val configuredApps: List<LauncherAppsActivityInfo>,
+    val otherApps: List<LauncherAppsActivityInfo>,
     val userData: UserData,
 )

@@ -18,10 +18,14 @@
  */
 package com.android.geto.domain.platform
 
-interface PackageManagerWrapper {
-    suspend fun getActivityIcon(componentName: String): ByteArray?
+import android.graphics.Bitmap
 
-    suspend fun getLastInstallTime(packageName: String): Long
+interface PackageManagerWrapper {
+    fun getCachedActivityIcon(componentName: String): Bitmap?
+
+    suspend fun getActivityIcon(componentName: String): Bitmap?
+
+    suspend fun getLastUpdateTimes(): Map<String, Long>
 
     fun invalidatePackageCache(packageName: String?)
 

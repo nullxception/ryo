@@ -24,7 +24,7 @@ import android.app.PendingIntent.FLAG_IMMUTABLE
 import android.app.PendingIntent.FLAG_UPDATE_CURRENT
 import android.content.Context
 import android.content.Intent
-import android.graphics.BitmapFactory
+import android.graphics.Bitmap
 import androidx.annotation.VisibleForTesting
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -177,7 +177,7 @@ private fun AppSettingsEvents(
     events: Flow<AppSettingsEvent>,
     snackbarHostState: SnackbarHostState,
     componentName: String,
-    activityIcon: ByteArray?,
+    activityIcon: Bitmap?,
     onRequestWriteSecureSettings: () -> Unit,
 ) {
     val context = LocalContext.current
@@ -237,7 +237,7 @@ internal fun AppSettingsScreen(
     onDeleteAppSetting: (appSetting: AppSetting) -> Unit,
     onAddAppSetting: (AppSetting) -> Unit,
     onRequestPinShortcut: (
-        icon: ByteArray?,
+        icon: Bitmap?,
         shortLabel: String,
         longLabel: String,
     ) -> Unit,
@@ -245,7 +245,7 @@ internal fun AppSettingsScreen(
     onGetPinShortcut: () -> Unit,
     onDismissPinShortcutDialog: () -> Unit,
     onUpdatePinShortcut: (
-        icon: ByteArray?,
+        icon: Bitmap?,
         shortLabel: String,
         longLabel: String,
     ) -> Unit,
@@ -701,7 +701,7 @@ private fun getNotification(
     context: Context,
     notificationId: Int,
     componentName: String,
-    icon: ByteArray?,
+    icon: Bitmap?,
     contentTitle: String,
     contentText: String,
 ): Notification {
@@ -725,13 +725,7 @@ private fun getNotification(
         setSmallIcon(com.android.geto.R.drawable.baseline_settings_24)
 
         icon?.let {
-            setLargeIcon(
-                BitmapFactory.decodeByteArray(
-                    icon,
-                    0,
-                    icon.size,
-                ),
-            )
+            setLargeIcon(it)
         }
 
         setContentTitle(contentTitle)

@@ -22,6 +22,7 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.pm.LauncherActivityInfo
 import android.content.pm.LauncherApps
+import android.graphics.Bitmap
 import android.os.Handler
 import android.os.Looper
 import android.os.Process.myUserHandle
@@ -50,11 +51,14 @@ internal class DefaultLauncherAppsWrapper @Inject constructor(
 
     override fun getActivityListFlow(): Flow<List<LauncherAppsActivityInfo>> = callbackFlow {
         suspend fun getActivityList() {
+            val lastUpdateTimes = packageManagerWrapper.getLastUpdateTimes()
             val activities =
                 launcherApps.getActivityList(null, myUserHandle()).map { launcherActivityInfo ->
                     currentCoroutineContext().ensureActive()
 
-                    launcherActivityInfo.toLauncherAppsActivityInfo()
+                    launcherActivityInfo.toLauncherAppsActivityInfo(
+                        lastUpdateTime = lastUpdateTimes[launcherActivityInfo.applicationInfo.packageName] ?: 0L,
+                    )
                 }
 
             trySend(activities)
@@ -127,18 +131,19 @@ internal class DefaultLauncherAppsWrapper @Inject constructor(
         }
     }.distinctUntilChanged().flowOn(Dispatchers.Default)
 
-    private suspend fun LauncherActivityInfo.toLauncherAppsActivityInfo(): LauncherAppsActivityInfo = LauncherAppsActivityInfo(
+    private fun LauncherActivityInfo.toLauncherAppsActivityInfo(lastUpdateTime: Long): LauncherAppsActivityInfo = LauncherAppsActivityInfo(
         componentName = componentName.flattenToString(),
         packageName = applicationInfo.packageName,
         activityIcon = null,
         activityLabel = label.toString(),
         firstInstallTime = firstInstallTime,
-        lastUpdateTime = packageManagerWrapper.getLastInstallTime(packageName = applicationInfo.packageName),
+        lastUpdateTime = lastUpdateTime,
         isSystem = packageManagerWrapper.isSystem(flags = applicationInfo.flags),
-
     )
 
-    override suspend fun getActivityIcon(componentName: String): ByteArray? = packageManagerWrapper.getActivityIcon(componentName)
+    override fun getCachedActivityIcon(componentName: String): Bitmap? = packageManagerWrapper.getCachedActivityIcon(componentName)
+
+    override suspend fun getActivityIcon(componentName: String): Bitmap? = packageManagerWrapper.getActivityIcon(componentName)
 
     override fun startMainActivity(componentName: String) {
         try {

@@ -17,6 +17,7 @@
  */
 package com.android.geto.domain.platform
 
+import android.graphics.Bitmap
 import com.android.geto.domain.model.GetoShortcutInfoCompat
 
 interface ShortcutManagerCompatWrapper {
@@ -25,7 +26,7 @@ interface ShortcutManagerCompatWrapper {
 
     fun requestPinShortcut(
         componentName: String,
-        icon: ByteArray?,
+        icon: Bitmap?,
         id: String,
         shortLabel: String,
         longLabel: String,
@@ -33,7 +34,7 @@ interface ShortcutManagerCompatWrapper {
 
     fun updateShortcuts(
         componentName: String,
-        icon: ByteArray?,
+        icon: Bitmap?,
         id: String,
         shortLabel: String,
         longLabel: String,

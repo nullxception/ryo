@@ -18,44 +18,21 @@
 package com.android.geto.designsystem.component
 
 import android.graphics.Bitmap
-import android.graphics.BitmapFactory
-import android.util.LruCache
 import androidx.compose.foundation.Image
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.produceState
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
-
-private val iconCache =
-    object : LruCache<ByteArray, Bitmap>(8 * 1024) {
-        override fun sizeOf(
-            key: ByteArray,
-            value: Bitmap,
-        ): Int = value.byteCount / 1024
-    }
 
 @Composable
 fun AppIcon(
-    icon: ByteArray?,
+    icon: Bitmap?,
     modifier: Modifier = Modifier,
     contentDescription: String? = null,
 ) {
-    val bitmap by produceState<ImageBitmap?>(initialValue = null, icon) {
-        value = icon?.let { bytes ->
-            iconCache.get(bytes)?.asImageBitmap()
-                ?: withContext(Dispatchers.Default) {
-                    BitmapFactory.decodeByteArray(bytes, 0, bytes.size)
-                        ?.also { iconCache.put(bytes, it) }
-                        ?.asImageBitmap()
-                }
-        }
-    }
+    val imageBitmap = remember(icon) { icon?.asImageBitmap() }
 
-    bitmap?.let {
+    imageBitmap?.let {
         Image(
             bitmap = it,
             contentDescription = contentDescription,

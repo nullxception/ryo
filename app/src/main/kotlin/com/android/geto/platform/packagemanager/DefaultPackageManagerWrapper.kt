@@ -18,19 +18,19 @@
  */
 package com.android.geto.platform.packagemanager
 
+import android.annotation.SuppressLint
 import android.content.ComponentName
 import android.content.Context
 import android.content.pm.ApplicationInfo
 import android.content.pm.PackageManager
 import android.graphics.Bitmap
-import android.graphics.drawable.Drawable
 import android.os.Build
 import android.util.LruCache
 import androidx.core.graphics.drawable.toBitmap
 import com.android.geto.domain.platform.PackageManagerWrapper
 import dagger.hilt.android.qualifiers.ApplicationContext
-import java.io.ByteArrayOutputStream
 import javax.inject.Inject
+import kotlin.math.roundToInt
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -38,55 +38,62 @@ internal class DefaultPackageManagerWrapper @Inject constructor(
     @param:ApplicationContext private val context: Context,
 ) : PackageManagerWrapper {
     private val packageManager = context.packageManager
-    private val activityIconCache = LruCache<String, ByteArray>(128)
-    private val lastUpdateTimeCache = LruCache<String, Long>(256)
+    private val iconSizePx = (ICON_SIZE_DP * context.resources.displayMetrics.density).roundToInt()
+    private val activityIconCache =
+        object : LruCache<String, Bitmap>(MAX_ICON_CACHE_KB) {
+            override fun sizeOf(
+                key: String,
+                value: Bitmap,
+            ): Int = value.byteCount / 1024
+        }
 
-    override suspend fun getActivityIcon(componentName: String): ByteArray? = activityIconCache.get(componentName) ?: withContext(Dispatchers.IO) {
+    @Volatile
+    private var lastUpdateTimesCache: Map<String, Long>? = null
+
+    override fun getCachedActivityIcon(componentName: String): Bitmap? = activityIconCache.get(componentName)
+
+    override suspend fun getActivityIcon(componentName: String): Bitmap? = activityIconCache.get(componentName) ?: withContext(Dispatchers.IO) {
         try {
             ComponentName.unflattenFromString(componentName)?.let {
-                packageManager.getActivityIcon(it).toPngBytes().also { bytes ->
-                    activityIconCache.put(componentName, bytes)
-                }
+                packageManager.getActivityIcon(it)
+                    .toBitmap(width = iconSizePx, height = iconSizePx)
+                    .also { bitmap ->
+                        activityIconCache.put(componentName, bitmap)
+                    }
             }
         } catch (_: PackageManager.NameNotFoundException) {
             null
         }
     }
 
-    override suspend fun getLastInstallTime(packageName: String): Long = lastUpdateTimeCache.get(packageName) ?: withContext(Dispatchers.IO) {
-        val packageInfo = try {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                packageManager.getPackageInfo(
-                    packageName,
-                    PackageManager.PackageInfoFlags.of(0),
-                )
-            } else {
-                packageManager.getPackageInfo(packageName, 0)
-            }
-        } catch (_: PackageManager.NameNotFoundException) {
-            null
+    @SuppressLint("QueryPermissionsNeeded")
+    override suspend fun getLastUpdateTimes(): Map<String, Long> = lastUpdateTimesCache ?: withContext(Dispatchers.IO) {
+        val packages = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            packageManager.getInstalledPackages(PackageManager.PackageInfoFlags.of(0))
+        } else {
+            packageManager.getInstalledPackages(0)
         }
 
-        (packageInfo?.lastUpdateTime ?: 0L).also { lastUpdateTimeCache.put(packageName, it) }
+        packages.associate { it.packageName to it.lastUpdateTime }.also {
+            lastUpdateTimesCache = it
+        }
     }
 
     override fun invalidatePackageCache(packageName: String?) {
+        lastUpdateTimesCache = null
         if (packageName == null) {
             activityIconCache.evictAll()
-            lastUpdateTimeCache.evictAll()
             return
         }
-        activityIconCache.snapshot().keys.filter { it.startsWith("$packageName/") }.forEach(activityIconCache::remove)
-        lastUpdateTimeCache.remove(packageName)
+        activityIconCache.snapshot().keys
+            .filter { it.startsWith("$packageName/") }
+            .forEach(activityIconCache::remove)
     }
 
     override fun isSystem(flags: Int): Boolean = (flags and (ApplicationInfo.FLAG_SYSTEM or ApplicationInfo.FLAG_UPDATED_SYSTEM_APP)) != 0
 
-    private fun Drawable.toPngBytes(): ByteArray {
-        val stream = ByteArrayOutputStream()
-
-        toBitmap().compress(Bitmap.CompressFormat.PNG, 30, stream)
-
-        return stream.toByteArray()
+    private companion object {
+        const val ICON_SIZE_DP = 50f
+        const val MAX_ICON_CACHE_KB = 8 * 1024
     }
 }

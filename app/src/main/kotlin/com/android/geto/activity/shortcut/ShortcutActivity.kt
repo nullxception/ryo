@@ -23,7 +23,7 @@ import android.app.PendingIntent
 import android.app.PendingIntent.FLAG_IMMUTABLE
 import android.app.PendingIntent.FLAG_UPDATE_CURRENT
 import android.content.Intent
-import android.graphics.drawable.Icon
+import android.graphics.Bitmap
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.viewModels
@@ -172,7 +172,7 @@ class ShortcutActivity : ComponentActivity() {
     private fun getNotification(
         notificationId: Int,
         componentName: String,
-        icon: ByteArray?,
+        icon: Bitmap?,
         contentTitle: String,
         contentText: String,
     ): Notification {
@@ -196,7 +196,7 @@ class ShortcutActivity : ComponentActivity() {
             setSmallIcon(com.android.geto.R.drawable.baseline_settings_24)
 
             icon?.let {
-                setLargeIcon(Icon.createWithData(icon, 0, it.size))
+                setLargeIcon(it)
             }
 
             setContentTitle(contentTitle)

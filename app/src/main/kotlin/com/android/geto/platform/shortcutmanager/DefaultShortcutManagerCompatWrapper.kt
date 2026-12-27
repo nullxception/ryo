@@ -20,7 +20,7 @@ package com.android.geto.platform.shortcutmanager
 
 import android.content.Context
 import android.content.Intent
-import android.graphics.BitmapFactory
+import android.graphics.Bitmap
 import androidx.core.content.pm.ShortcutInfoCompat
 import androidx.core.content.pm.ShortcutManagerCompat
 import androidx.core.graphics.drawable.IconCompat
@@ -39,7 +39,7 @@ internal class DefaultShortcutManagerCompatWrapper @Inject constructor(
 
     override fun requestPinShortcut(
         componentName: String,
-        icon: ByteArray?,
+        icon: Bitmap?,
         id: String,
         shortLabel: String,
         longLabel: String,
@@ -57,7 +57,7 @@ internal class DefaultShortcutManagerCompatWrapper @Inject constructor(
 
     override fun updateShortcuts(
         componentName: String,
-        icon: ByteArray?,
+        icon: Bitmap?,
         id: String,
         shortLabel: String,
         longLabel: String,
@@ -89,7 +89,7 @@ internal class DefaultShortcutManagerCompatWrapper @Inject constructor(
 
     private fun asShortcutInfoCompat(
         componentName: String,
-        icon: ByteArray?,
+        icon: Bitmap?,
         id: String,
         shortLabel: String,
         longLabel: String,
@@ -104,9 +104,7 @@ internal class DefaultShortcutManagerCompatWrapper @Inject constructor(
 
         return ShortcutInfoCompat.Builder(context, id).apply {
             icon?.let {
-                val bitmapIcon = BitmapFactory.decodeByteArray(it, 0, it.size)
-
-                setIcon(IconCompat.createWithBitmap(bitmapIcon))
+                setIcon(IconCompat.createWithBitmap(it))
             }
 
             setShortLabel(shortLabel)

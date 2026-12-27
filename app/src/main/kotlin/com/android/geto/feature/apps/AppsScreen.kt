@@ -317,12 +317,8 @@ private fun Success(
                         WriteSecureSettingsWarning()
                     }
 
-                    val configuredApps = launcherAppsActivityInfoData.launcherAppsActivityInfos.filter {
-                        it.componentName in launcherAppsActivityInfoData.configuredComponentNames
-                    }
-                    val otherApps = launcherAppsActivityInfoData.launcherAppsActivityInfos.filterNot {
-                        it.componentName in launcherAppsActivityInfoData.configuredComponentNames
-                    }
+                    val configuredApps = launcherAppsActivityInfoData.configuredApps
+                    val otherApps = launcherAppsActivityInfoData.otherApps
                     if (configuredApps.isNotEmpty()) {
                         item(span = { GridItemSpan(maxLineSpan) }) {
                             Text(
@@ -378,8 +374,11 @@ private fun AppItem(
     ) -> Unit,
 ) {
     val launcherApps = LocalLauncherApps.current
-    var activityIcon by remember(launcherAppsActivityInfo.componentName, launcherAppsActivityInfo.lastUpdateTime) {
-        mutableStateOf(launcherAppsActivityInfo.activityIcon)
+    var activityIcon by remember(launcherApps, launcherAppsActivityInfo.componentName, launcherAppsActivityInfo.lastUpdateTime) {
+        mutableStateOf(
+            launcherAppsActivityInfo.activityIcon
+                ?: launcherApps.getCachedActivityIcon(launcherAppsActivityInfo.componentName),
+        )
     }
 
     LaunchedEffect(launcherApps, launcherAppsActivityInfo.componentName, launcherAppsActivityInfo.lastUpdateTime) {

@@ -33,6 +33,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
@@ -47,14 +48,22 @@ class AppsViewModel @Inject constructor(
 ) : ViewModel() {
     private val _textFlow = MutableStateFlow<String?>(null)
 
-    val appsUiState =
+    private val filterOptionsFlow = userPreferences.userData.map {
+        AppsFilterOptions(
+            sort = it.sortLauncherAppsActivityInfo,
+            sortOrder = it.sortOrderLauncherAppsActivityInfo,
+            showSystem = it.showSystem,
+        )
+    }.distinctUntilChanged()
+
+    private val partitionedAppsFlow =
         combine(
             _textFlow,
             launcherAppsWrapper.getActivityListFlow(),
-            userPreferences.userData,
+            filterOptionsFlow,
             appSettingsRepository.appSettingsFlow,
-        ) { text, launcherAppsActivityInfos, userData, appSettings ->
-            val comparator = when (userData.sortLauncherAppsActivityInfo) {
+        ) { text, launcherAppsActivityInfos, filterOptions, appSettings ->
+            val comparator = when (filterOptions.sort) {
                 SortLauncherAppsActivityInfo.Name -> {
                     compareBy(String.CASE_INSENSITIVE_ORDER) { it.activityLabel }
                 }
@@ -70,40 +79,58 @@ class AppsViewModel @Inject constructor(
                 }
             }
 
-            val filteredLauncherAppsActivityInfos = if (userData.showSystem) {
+            val filteredLauncherAppsActivityInfos = if (filterOptions.showSystem) {
                 launcherAppsActivityInfos
             } else {
                 launcherAppsActivityInfos.filterNot { it.isSystem }
             }
 
             val sortedLauncherAppsActivityInfos = filteredLauncherAppsActivityInfos.sortedWith(
-                if (userData.sortOrderLauncherAppsActivityInfo == SortOrderLauncherAppsActivityInfo.Ascending) {
+                if (filterOptions.sortOrder == SortOrderLauncherAppsActivityInfo.Ascending) {
                     comparator
                 } else {
                     comparator.reversed()
                 },
             )
 
-            LauncherAppsActivityInfoData(
-                launcherAppsActivityInfos = if (text.isNullOrEmpty()) {
-                    sortedLauncherAppsActivityInfos
-                } else {
-                    sortedLauncherAppsActivityInfos.filter {
-                        it.activityLabel.contains(
-                            other = text,
-                            ignoreCase = true,
-                        )
-                    }
-                },
-                configuredComponentNames = appSettings.mapTo(mutableSetOf()) { it.componentName },
-                userData = userData,
-            )
+            val searchedApps = if (text.isNullOrEmpty()) {
+                sortedLauncherAppsActivityInfos
+            } else {
+                sortedLauncherAppsActivityInfos.filter {
+                    it.activityLabel.contains(
+                        other = text,
+                        ignoreCase = true,
+                    )
+                }
+            }
+
+            val configuredComponentNames = appSettings.mapTo(mutableSetOf()) { it.componentName }
+            searchedApps.partition { it.componentName in configuredComponentNames }
         }.flowOn(Dispatchers.Default)
-            .map(AppsUiState::Success).stateIn(
-                viewModelScope,
-                SharingStarted.WhileSubscribed(5000),
-                AppsUiState.Loading,
+
+    val appsUiState =
+        combine(
+            partitionedAppsFlow,
+            userPreferences.userData,
+        ) { partitionedApps, userData ->
+            AppsUiState.Success(
+                LauncherAppsActivityInfoData(
+                    configuredApps = partitionedApps.first,
+                    otherApps = partitionedApps.second,
+                    userData = userData,
+                ),
             )
+        }.stateIn(
+            viewModelScope,
+            SharingStarted.WhileSubscribed(5000),
+            AppsUiState.Loading,
+        )
+
+    private data class AppsFilterOptions(
+        val sort: SortLauncherAppsActivityInfo,
+        val sortOrder: SortOrderLauncherAppsActivityInfo,
+        val showSystem: Boolean,
+    )
 
     fun search(text: String) {
         _textFlow.update { text }

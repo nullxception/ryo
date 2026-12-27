@@ -18,6 +18,7 @@
  */
 package com.android.geto.domain.platform
 
+import android.graphics.Bitmap
 import com.android.geto.domain.model.LauncherAppsActivityInfo
 import kotlinx.coroutines.flow.Flow
 
@@ -26,5 +27,7 @@ interface LauncherAppsWrapper {
 
     fun startMainActivity(componentName: String)
 
-    suspend fun getActivityIcon(componentName: String): ByteArray?
+    fun getCachedActivityIcon(componentName: String): Bitmap?
+
+    suspend fun getActivityIcon(componentName: String): Bitmap?
 }

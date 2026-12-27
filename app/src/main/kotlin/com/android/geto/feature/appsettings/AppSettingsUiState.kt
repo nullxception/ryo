@@ -18,6 +18,7 @@
  */
 package com.android.geto.feature.appsettings
 
+import android.graphics.Bitmap
 import androidx.annotation.StringRes
 import com.android.geto.domain.model.AppSetting
 import com.android.geto.domain.model.AppSettingTemplate
@@ -27,7 +28,7 @@ import com.android.geto.domain.model.SecureSetting
 data class AppSettingsUiState(
     val isLoading: Boolean = true,
     val appSettings: List<AppSetting> = emptyList(),
-    val activityIcon: ByteArray? = null,
+    val activityIcon: Bitmap? = null,
     val appSettingTemplates: List<AppSettingTemplate> = emptyList(),
     val secureSettings: List<SecureSetting> = emptyList(),
     val pinShortcutDialog: PinShortcutDialog? = null,
